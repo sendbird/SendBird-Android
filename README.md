@@ -1,60 +1,78 @@
-# Sendbird Android SDK v3 samples
-![Platform](https://img.shields.io/badge/platform-ANDROID-orange.svg)
-![Languages](https://img.shields.io/badge/language-JAVA-orange.svg)
+# Sendbird Chat SDK samples for Android
 
-## Deprecation Note (v3)
-:warning: Please note that Sendbird’s SDK v3 will be deprecated by **July 2023**. You may still use the older SDKs at your choice, but no new updates or bug fixes will be made to SDK v3.
+![Platform](https://img.shields.io/badge/platform-Android-orange.svg)
+![Languages](https://img.shields.io/badge/language-Kotlin-orange.svg)
 
-**We recommend clients to plan their migration to SDK v4 as early as possible as there are breaking changes.** We also provide prioritized support for migration and any issues related to v4. SDK v4 provides far richer and robust features in Websocket, Local caching, Polls, Scheduled Messages, Pinned Message, and many more. So try it out now! ([Chat SDK v4 samples](https://github.com/sendbird/sendbird-chat-sample-android/))
+[Sendbird](https://sendbird.com) provides the chat API and SDK for your app, enabling real-time communication among users. This repository holds two chat apps built with [Sendbird Chat SDK for Android](https://sendbird.com/docs/chat/sdk/v4/android/overview) v4. Each sample contains the same app built two ways: `compose` with Jetpack Compose and `views` with Android Views. Start with `compose`.
 
-<br />
+| Sample | What it shows |
+|---|---|
+| [Chat](basic) | Open channels and group channels. Screens load their data with queries and stay current with channel event handlers. |
+| [Chat (Local Caching)](local-caching) | Group channels with local caching. The SDK keeps channels and messages on the device with `GroupChannelCollection` and `MessageCollection`, so the app opens with cached data and keeps working offline. |
 
-## Introduction
+Each sample's README explains how to run it, how to use your own Sendbird application, and the main SDK calls with code snippets.
 
-[Sendbird](https://sendbird.com) provides the chat API and SDK for your app, enabling real-time communication among the users. Here are various samples built using Sendbird Chat SDK.
+## Requirements
 
-- [**Chat sample**](#chat-sample) has core chat features. Group channel and open channel are the two main channel types in which you can create various subtypes where users can send and receive messages. This sample is written in Java with [Sendbird Chat SDK](https://github.com/sendbird/SendBird-SDK-Android/tree/master/com/sendbird/sdk/sendbird-android-sdk).
+- Android Studio with Android Gradle Plugin 9.5 support
+- JDK 17 or higher (the JDK bundled with Android Studio works)
+- Android 7.0 (API level 24) or higher
 
-- [**Chat (Local Caching) sample**](#chat-local-caching-sample) has core chat features with local caching enabled. It only supports group channel in which you can create various subtypes where users can send and receive messages. This sample is written in Java with [Sendbird Chat SDK](https://github.com/sendbird/SendBird-SDK-Android/tree/master/com/sendbird/sdk/sendbird-android-sdk).
+## Build with Claude Code or Codex
 
-<br />
+Two Sendbird plugins for Claude Code and Codex help you add this SDK to your Android app:
+
+- The [Sendbird Client Plugin](https://tools.docs.sendbird.com/plugins/client) writes setup and feature code from verified Sendbird documentation and the Sendbird SDK you have installed.
+- The [Sendbird CLI plugin](https://tools.docs.sendbird.com/plugins/cli) signs you in to Sendbird and manages your apps, users, and channels with the Sendbird CLI. The client plugin can take the App ID from the app you choose there.
+
+In Claude Code:
+
+```bash
+claude plugin marketplace add sendbird/sendbird-plugins
+claude plugin install sendbird-client@sendbird
+claude plugin install sendbird-cli@sendbird
+```
+
+Start a new session, run `/sendbird-cli:sendbird-setup` to sign in and choose your app, and then run `/sendbird-client:setup --product chat` in your project.
+
+In Codex:
+
+```bash
+codex plugin marketplace add sendbird/sendbird-plugins
+codex plugin add sendbird-client@sendbird
+codex plugin add sendbird-cli@sendbird
+```
+
+Start a new session, call `$sendbird-cli:sendbird-setup` to sign in and choose your app, and then call `$sendbird-client:setup --product chat` in your project.
+
+See the [Client plugin guide](https://tools.docs.sendbird.com/plugins/client) and the [CLI plugin guide](https://tools.docs.sendbird.com/plugins/cli) for setup details and example requests.
+
+The client plugin runs local shell scripts as hooks. Review [What runs on your machine](https://github.com/sendbird/sendbird-client-plugin#what-runs-on-your-machine) before installing.
+
+## Run a sample
+
+```
+// Clone this repository
+git clone git@github.com:sendbird/SendBird-Android.git
+
+// Move to a sample
+cd SendBird-Android/basic           // Chat sample
+cd SendBird-Android/local-caching   // Chat (Local Caching) sample
+```
+
+Open the sample's folder in Android Studio, pick the `compose` or `views` run configuration, and run it on a device or an emulator.
 
 ## 🔒 Security tip
-When a new Sendbird application is created in the dashboard the default security settings are set permissive to simplify running samples and implementing your first code.
 
-Before launching make sure to review the security tab under ⚙️ Settings -> Security, and set Access token permission to Read Only or Disabled so that unauthenticated users can not login as someone else. And review the Access Control lists. Most apps will want to disable "Allow retrieving user list" as that could expose usage numbers and other information.
+When you create a Sendbird application in the dashboard, the default security settings are permissive so that you can run samples and write your first code quickly.
 
-## Installation
+Before launching, review **Settings > Application > Security** in the dashboard:
 
-To use our Android samples, you should first install [Chat SDK for Android](https://github.com/sendbird/SendBird-SDK-Android/tree/master/com/sendbird/sdk/sendbird-android-sdk) 3.0.96 or higher on your system.
+- Set **Access token permission** so that users without an access or session token can't sign in. With the default setting, anyone can sign in as any user ID. After the change, your server issues the tokens that users sign in with.
+- In **Access control list**, review **Allow creating open channels**, **Allow creating group channels** and **Allow retrieving user list**. Most apps should turn them off.
 
-### Requirements
+## Learn more
 
-|Sample|Android|Java|Gradle| 
-|---|---|---|---|
-|Chat|4.1 (API level 16) or higher|7 or higher|3.4.0 or higher |
-|Chat (Local Caching)|4.1 (API level 16) or higher|7 or higher|3.4.0 or higher |
-
-### Chat sample
-
-You can **clone** the project from the [Chat sample repository](https://github.com/sendbird/SendBird-Android). 
-
-```
-// Clone this repository
-git clone git@github.com:sendbird/SendBird-Android.git  
-
-// Move to the Chat sample
-cd SendBird-Android/basic
-```
-
-### Chat (Local Caching) sample
-
-You can **clone** the project from the [Chat sample repository](https://github.com/sendbird/SendBird-Android). 
-
-```
-// Clone this repository
-git clone git@github.com:sendbird/SendBird-Android.git  
-
-// Move to the Chat sample
-cd SendBird-Android/local-caching
-```
+- [Chat SDK for Android documentation](https://sendbird.com/docs/chat/sdk/v4/android/overview)
+- [Chat SDK for Android on GitHub](https://github.com/sendbird/sendbird-chat-sdk-android)
+- [Feature-specific samples](https://github.com/sendbird/sendbird-chat-sample-android)
