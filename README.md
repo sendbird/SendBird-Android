@@ -17,8 +17,6 @@
 
 - [**Chat (Local Caching) sample**](#chat-local-caching-sample) has core chat features with local caching enabled. It only supports group channel in which you can create various subtypes where users can send and receive messages. This sample is written in Java with [Sendbird Chat SDK](https://github.com/sendbird/SendBird-SDK-Android/tree/master/com/sendbird/sdk/sendbird-android-sdk).
 
-- [**SyncManager sample**](#syncmanager-sample) is equipped with a local cache along with core chat features. For faster data loading and caching, the sample synchronizes with the Sendbird server and saves a list of group channels and the messages within the local cache into your client app. This sample is written in Java with [Sendbird SyncManager](https://github.com/sendbird/sendbird-syncmanager-android) and [Sendbird Chat SDK](https://github.com/sendbird/SendBird-SDK-Android/tree/master/com/sendbird/sdk/sendbird-android-sdk). Find more about SyncManager on [Sendbird SyncManager document](https://sendbird.com/docs/syncmanager/v1/android/getting-started/about-syncmanager).
-
 <br />
 
 ## 🔒 Security tip
@@ -36,7 +34,6 @@ To use our Android samples, you should first install [Chat SDK for Android](http
 |---|---|---|---|
 |Chat|4.1 (API level 16) or higher|7 or higher|3.4.0 or higher |
 |Chat (Local Caching)|4.1 (API level 16) or higher|7 or higher|3.4.0 or higher |
-|SyncManager|4.1 (API level 16) or higher|7 or higher|-|
 
 ### Chat sample
 
@@ -60,16 +57,4 @@ git clone git@github.com:sendbird/SendBird-Android.git
 
 // Move to the Chat sample
 cd SendBird-Android/local-caching
-```
-
-### SyncManager sample
-
-You can **clone** the project directly from the [SyncManager sample repository](https://github.com/sendbird/SendBird-Android/tree/master/syncmanager).
-
-```
-// Clone this repository
-git clone git@github.com:sendbird/SendBird-Android.git
-
-// Move to the SyncManager sample
-cd SendBird-Android/syncmanager
 ```
