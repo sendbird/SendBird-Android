@@ -1,0 +1,191 @@
+package com.sendbird.android.sample.compose.data
+
+import android.content.Context
+import android.util.Log
+import com.sendbird.android.SendbirdChat
+import com.sendbird.android.exception.SendbirdError
+import com.sendbird.android.exception.SendbirdException
+import com.sendbird.android.ktx.InitResult
+import com.sendbird.android.ktx.extension.awaitConnect
+import com.sendbird.android.ktx.extension.awaitDisconnect
+import com.sendbird.android.ktx.extension.awaitUpdateCurrentUserInfo
+import com.sendbird.android.ktx.extension.initFlow
+import com.sendbird.android.params.InitParams
+import com.sendbird.android.params.UserUpdateParams
+import com.sendbird.android.sample.compose.push.Notifications
+import com.sendbird.android.sample.compose.push.PushRegistrar
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+
+sealed interface SessionState {
+    /** The saved user is being connected. */
+    data object Connecting : SessionState
+
+    data object Connected : SessionState
+
+    /**
+     * Connecting the saved user failed for a reason that can pass, such as no network. The saved
+     * user is kept, so the user can retry.
+     */
+    data class ConnectFailed(val error: Exception) : SessionState
+
+    /** No saved user, the server rejected the saved user, or the user logged out. */
+    data object LoggedOut : SessionState
+}
+
+/**
+ * Screens never call `SendbirdChat.init` or `connect` directly. They go through this class so that
+ * the push token registration always follows the same rules after every connect.
+ *
+ * Screens that use the SDK wait for [SessionState.Connected], because their view models request
+ * data from the server as soon as they are created.
+ */
+class ChatSession(
+    private val context: Context,
+    private val preferences: AppPreferences,
+    private val pushRegistrar: PushRegistrar,
+    private val appScope: CoroutineScope,
+) {
+    private val initialized = CompletableDeferred<Unit>()
+    private var restoreStarted = false
+    private var logoutJob: Job? = null
+
+    private val _state = MutableStateFlow<SessionState>(SessionState.Connecting)
+    val state: StateFlow<SessionState> = _state.asStateFlow()
+
+    /**
+     * The channel of a tapped notification, until the app has opened it. Kept here rather than in
+     * the activity so that it survives a configuration change while the saved user still connects,
+     * and so that logout can drop it.
+     */
+    private val _pendingChannelUrl = MutableStateFlow<String?>(null)
+    val pendingChannelUrl: StateFlow<String?> = _pendingChannelUrl.asStateFlow()
+
+    fun openChannelWhenReady(channelUrl: String) {
+        _pendingChannelUrl.value = channelUrl
+    }
+
+    fun onPendingChannelOpened() {
+        _pendingChannelUrl.value = null
+    }
+
+    fun initialize() {
+        // Main.immediate: SendbirdChat.init() runs synchronously inside onCreate, before any
+        // Activity, Service or push callback can touch the SDK.
+        appScope.launch(Dispatchers.Main.immediate) {
+            // Without local caching, screens load from the server and keep up through handlers.
+            val params = InitParams(appId = APP_ID, context = context, useCaching = false)
+            SendbirdChat.initFlow(params)
+                .catch { initialized.completeExceptionally(it) }
+                .collect { result -> if (result is InitResult.Success) initialized.complete(Unit) }
+        }
+    }
+
+    /**
+     * Connects the saved user once per process. It does not belong to the splash screen: after a
+     * process death the system restores the back stack, so any screen can come first.
+     * It is called by the activity rather than at process start, because a push can start the
+     * process without any screen to show.
+     */
+    fun restore() {
+        if (restoreStarted) return
+        restoreStarted = true
+        appScope.launch { connectSavedUser() }
+    }
+
+    fun retryConnect() {
+        if (_state.value !is SessionState.ConnectFailed) return
+        _state.value = SessionState.Connecting
+        appScope.launch { connectSavedUser() }
+    }
+
+    private suspend fun connectSavedUser() {
+        val settings = preferences.current()
+        if (!settings.isLoggedIn) {
+            _state.value = SessionState.LoggedOut
+            return
+        }
+        try {
+            connect(settings.userId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Connecting the saved user failed", e)
+            if (e is SendbirdException && e.code in REJECTED_USER_ERRORS) {
+                // Unregistering the push token needs the connection the server just refused.
+                signOut()
+            } else {
+                _state.value = SessionState.ConnectFailed(e)
+            }
+        }
+    }
+
+    suspend fun connect(userId: String, nickname: String? = null) {
+        initialized.await()
+        val authUser = SendbirdChat.awaitConnect(userId)
+        var savedNickname = authUser.user.nickname
+        if (!nickname.isNullOrBlank() && nickname != savedNickname) {
+            SendbirdChat.awaitUpdateCurrentUserInfo(UserUpdateParams().apply { this.nickname = nickname })
+            savedNickname = nickname
+        }
+        preferences.saveUser(userId, savedNickname)
+        // Logout unregisters the push handler, so every connect must register it again.
+        pushRegistrar.registerIfEnabled()
+        _state.value = SessionState.Connected
+    }
+
+    /**
+     * Starts logging out, or returns the logout already running. Call it on the main thread.
+     * It runs in [appScope] because the SDK disconnects and clears its user even if the caller's
+     * screen closes midway, so the app must still clear its saved user and move to
+     * [SessionState.LoggedOut].
+     *
+     * Unregistering is best effort, so logout also finishes offline. When it fails, the server keeps
+     * this device's token for the user and the device can still receive that user's pushes.
+     * [com.sendbird.android.sample.compose.push.SamplePushHandler] drops them while logged out.
+     */
+    fun logout(): Job = logoutJob?.takeIf { it.isActive } ?: appScope.launch {
+        try {
+            pushRegistrar.unregister()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Unregistering the push token failed", e)
+        }
+        signOut()
+    }.also { logoutJob = it }
+
+    private suspend fun signOut() {
+        SendbirdChat.awaitDisconnect()
+        preferences.clearUser()
+        context.clearCachedUploads()
+        // Otherwise a notification for this user could open their channel after another user logs in.
+        Notifications.cancelAll(context)
+        _pendingChannelUrl.value = null
+        _state.value = SessionState.LoggedOut
+    }
+
+    companion object {
+        const val APP_ID = "9DA1B1F4-0BE6-4DA8-82C5-2E81DAB56F23"
+        private const val TAG = "ChatSession"
+
+        /**
+         * The connect errors after which the SDK logs the user out (`isClearUserDataErrorCode` in
+         * sendbird-auth). Retrying cannot help, so the user must log in again.
+         */
+        private val REJECTED_USER_ERRORS = setOf(
+            SendbirdError.ERR_USER_DEACTIVATED,
+            SendbirdError.ERR_USER_NOT_EXIST,
+            SendbirdError.ERR_INVALID_TOKEN,
+            SendbirdError.ERR_SESSION_TOKEN_REVOKED,
+        )
+    }
+}
