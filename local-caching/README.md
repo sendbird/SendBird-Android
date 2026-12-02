@@ -1,0 +1,210 @@
+# Sendbird Chat SDK local caching sample for Android
+
+![Platform](https://img.shields.io/badge/platform-Android-orange.svg)
+![Languages](https://img.shields.io/badge/language-Kotlin-orange.svg)
+
+A group chat app built with [Sendbird Chat SDK for Android](https://sendbird.com/docs/chat/sdk/v4/android/overview) v4 with **local caching** turned on. The SDK keeps channels and messages in a database on the device, so the app opens with the cached data right away, keeps working while offline, and sends the messages written offline once it connects again while the app is still running.
+
+The project contains the same app built two ways. Start with `compose`.
+
+| Module | UI | Language | How it calls the SDK |
+|---|---|---|---|
+| [`compose`](compose) | Jetpack Compose, Material 3 | Kotlin | Coroutines and Flows from `sendbird-chat-ktx` |
+| [`views`](views) | Android Views and XML layouts, ViewBinding | Kotlin | Completion handlers and collection handlers, called from ViewModels that expose `StateFlow` |
+
+## How the apps use local caching
+
+Both apps initialize the SDK with `useCaching = true` and show their lists through collections instead of queries:
+
+- **`GroupChannelCollection`** for the channel list. It loads pages from the cache and the server, applies real-time channel events, and catches up on the changes missed while disconnected by itself.
+- **`MessageCollection`** for a chat. It is initialized with `CACHE_AND_REPLACE_BY_API`: the cached messages show first, then the messages from the server replace them. Afterwards the collection reports every change: new, edited and deleted messages, the pending and failed messages of the current user, read and delivery receipts, and the messages missed while disconnected.
+
+The screens never add or remove messages by themselves after sending, editing or deleting. They wait for the collection event. Some details the apps take care of:
+
+- A chat opens at the first unread message, from the channel's `myLastRead`, and loads newer messages with `loadNext()` while `hasNext` is true. Before sending, the app moves to the latest messages, because a collection that does not have them drops the sent message.
+- Messages written offline stay pending, and the SDK resends them once connected while the app is still running. When the app starts again, the SDK turns the messages that are still pending into failed messages. Failed messages stay in the cache across app restarts and can be resent or removed with `removeFailedMessages()`.
+- After a huge gap, the app replaces the collection with a new one at the newest message on the screen. When the channel is deleted or the user leaves it, the chat closes.
+- A user who has signed in on the device before can start the app offline from the cached user. Screens that only query the server, such as the user list, need a connection.
+- Logging out deletes the cache of the user.
+
+The difference between the apps is how they call the SDK:
+
+- `compose` uses the coroutine and Flow APIs of `sendbird-chat-ktx`, such as `initializeFlow()`, `awaitLoadMore()` and `sendUserMessageFlow()`. The collection handlers are turned into Flows with `callbackFlow`, and view models expose immutable `StateFlow` state.
+- `views` uses the completion handlers and the collection handler interfaces of the core SDK directly, from ViewModels that expose immutable `StateFlow` state.
+
+For an app without local caching that loads its data with queries and channel event handlers, see the [basic sample](https://github.com/sendbird/SendBird-Android/tree/master/basic).
+
+## Requirements
+
+- Android Studio with Android Gradle Plugin 9.5 support
+- JDK 17 or higher (the JDK bundled with Android Studio works)
+- Android 7.0 (API level 24) or higher
+
+## Build with Claude Code or Codex
+
+Two Sendbird plugins for Claude Code and Codex help you add this SDK to your Android app:
+
+- The [Sendbird Client Plugin](https://tools.docs.sendbird.com/plugins/client) writes setup and feature code from verified Sendbird documentation and the Sendbird SDK you have installed.
+- The [Sendbird CLI plugin](https://tools.docs.sendbird.com/plugins/cli) signs you in to Sendbird and manages your apps, users, and channels with the Sendbird CLI. The client plugin can take the App ID from the app you choose there.
+
+In Claude Code:
+
+```bash
+claude plugin marketplace add sendbird/sendbird-plugins
+claude plugin install sendbird-client@sendbird
+claude plugin install sendbird-cli@sendbird
+```
+
+Start a new session, run `/sendbird-cli:sendbird-setup` to sign in and choose your app, and then run `/sendbird-client:setup --product chat` in your project.
+
+In Codex:
+
+```bash
+codex plugin marketplace add sendbird/sendbird-plugins
+codex plugin add sendbird-client@sendbird
+codex plugin add sendbird-cli@sendbird
+```
+
+Start a new session, call `$sendbird-cli:sendbird-setup` to sign in and choose your app, and then call `$sendbird-client:setup --product chat` in your project.
+
+See the [Client plugin guide](https://tools.docs.sendbird.com/plugins/client) and the [CLI plugin guide](https://tools.docs.sendbird.com/plugins/cli) for setup details and example requests.
+
+The client plugin runs local shell scripts as hooks. Review [What runs on your machine](https://github.com/sendbird/sendbird-client-plugin#what-runs-on-your-machine) before installing.
+
+## Run the sample
+
+1. Clone this repository and open the folder that contains this README in Android Studio.
+2. Pick the run configuration: `compose` or `views`.
+3. Run it on a device or an emulator. Sign in with any user ID. With the default dashboard settings, a user that doesn't exist is created on the first sign-in.
+
+Both apps share the application ID `com.sendbird.localcaching.sample`, so installing one replaces the other on the same device.
+
+> The sample is shipped with a **shared test application**. Its users, channels and messages are visible to everyone who runs this sample or the samples on other platforms. Use your own application for anything beyond trying it out.
+
+## Use your own Sendbird application
+
+1. Create an application in the [Sendbird Dashboard](https://dashboard.sendbird.com).
+2. Replace the app ID:
+   - `compose`: `APP_ID` in [`ChatSession.kt`](compose/src/main/java/com/sendbird/localcaching/sample/compose/data/ChatSession.kt)
+   - `views`: `APP_ID` in [`BaseApplication.kt`](views/src/main/java/com/sendbird/localcaching/sample/main/BaseApplication.kt)
+
+All users in the same Sendbird application can chat with each other across platforms. Users in different applications can't.
+
+## Code snippets
+
+The snippets come from the `compose` app, which calls the SDK with the coroutine and Flow APIs of `sendbird-chat-ktx`.
+
+### Initialize with local caching and connect
+
+From [`ChatSession.kt`](compose/src/main/java/com/sendbird/localcaching/sample/compose/data/ChatSession.kt):
+
+```kotlin
+val params = InitParams(appId = APP_ID, context = context, useCaching = true)
+SendbirdChat.initFlow(params)
+    .collect { result -> if (result is InitResult.Success) initialized.complete(Unit) }
+
+val authUser = SendbirdChat.awaitConnect(userId)
+```
+
+### List group channels with GroupChannelCollection
+
+From [`GroupChannelListViewModel.kt`](compose/src/main/java/com/sendbird/localcaching/sample/compose/ui/grouplist/GroupChannelListViewModel.kt):
+
+```kotlin
+val collection = SendbirdChat.createGroupChannelCollection(
+    GroupChannelCollectionCreateParams(
+        GroupChannel.createMyGroupChannelListQuery(
+            GroupChannelListQueryParams(
+                order = GroupChannelListQueryOrder.LATEST_LAST_MESSAGE,
+                includeEmpty = true,
+                limit = 20,
+            ),
+        ),
+    ),
+)
+launch { collection.changes().collect { publish() } }
+if (collection.hasMore) collection.awaitLoadMore()
+```
+
+`publish()` reads `collection.channelList`. `changes()` wraps `GroupChannelCollectionHandler` with `callbackFlow`, because `sendbird-chat-ktx` has no Flow for collection handlers. See [`SendbirdFlows.kt`](compose/src/main/java/com/sendbird/localcaching/sample/compose/data/SendbirdFlows.kt):
+
+```kotlin
+fun GroupChannelCollection.changes(): Flow<Unit> = callbackFlow {
+    groupChannelCollectionHandler = object : GroupChannelCollectionHandler {
+        override fun onChannelsAdded(context: GroupChannelContext, channels: List<GroupChannel>) {
+            trySend(Unit)
+        }
+        // onChannelsUpdated() and onChannelsDeleted() send Unit as well.
+    }
+    awaitClose { groupChannelCollectionHandler = null }
+}
+```
+
+### Show messages with MessageCollection
+
+From [`GroupChatViewModel.kt`](compose/src/main/java/com/sendbird/localcaching/sample/compose/ui/groupchat/GroupChatViewModel.kt):
+
+```kotlin
+val messageListParams = MessageListParams().apply {
+    previousResultSize = 40
+    nextResultSize = 40
+}
+// Opens at the first unread message.
+val startingPoint = if (groupChannel.unreadMessageCount > 0) groupChannel.myLastRead else Long.MAX_VALUE
+val collection = SendbirdChat.createMessageCollection(
+    MessageCollectionCreateParams(groupChannel, messageListParams, startingPoint),
+)
+
+// Subscribe before initializing so no event is missed.
+launch { collection.events().collect { onCollectionEvent(collection, it) } }
+// Emits the cached messages first, then the server's, which replace them.
+collection.initializeFlow(MessageCollectionInitPolicy.CACHE_AND_REPLACE_BY_API)
+    .collect { requestRebuild() }
+```
+
+The screen builds its list from `collection.succeededMessages`, `pendingMessages` and `failedMessages`. `events()` wraps `MessageCollectionHandler` the same way as `changes()`.
+
+### Send a message
+
+```kotlin
+groupChannel.sendUserMessageFlow(UserMessageCreateParams(text))
+    .catch { showError(it) }
+    .collect {}
+```
+
+The screen doesn't add the message itself. The collection reports it as pending, then as sent or failed.
+
+## Features
+
+Both apps implement the features below. `views` also lets you take the profile image with the camera. `compose` also copies text messages and shows the upload progress of files.
+
+- Sign in with a user ID and a nickname, and stay signed in on the next launch, also offline
+- Group channel list with the last message, unread count and typing indicator, updated in real time, and pull to refresh
+- Create a 1:1 or group channel, invite members, leave a channel
+- Turn push notifications on or off for each channel
+- Send, edit and delete text messages
+- Resend or delete messages that failed to send
+- Send images, videos and files
+- Delivery and read receipts, typing indicator, Open Graph link previews
+- A notice for new messages that are not on the screen
+- Member list and member info, block and unblock
+- **Settings**: profile image, nickname, push notifications, notification previews, Do Not Disturb, distinct channels, blocked users
+- **Push notifications** with Firebase Cloud Messaging. Tapping a notification opens the channel.
+
+## 🔒 Security tip
+
+When you create a Sendbird application in the dashboard, the default security settings are permissive so that you can run samples and write your first code quickly.
+
+Before launching, review **Settings > Application > Security** in the dashboard:
+
+- Set **Access token permission** so that users without an access or session token can't sign in. With the default setting, anyone can sign in as any user ID. After the change, your server issues the tokens that users sign in with.
+- In **Access control list**, review **Allow creating group channels** and **Allow retrieving user list**. Most apps should turn them off.
+
+The code that relies on the access control list is marked with `SECURITY TIPS` comments.
+
+## Learn more
+
+- [Local caching in Chat SDK for Android](https://sendbird.com/docs/chat/sdk/v4/android/local-caching/overview-local-caching)
+- [Chat SDK for Android documentation](https://sendbird.com/docs/chat/sdk/v4/android/overview)
+- [Chat SDK for Android on GitHub](https://github.com/sendbird/sendbird-chat-sdk-android)
+- [Feature-specific samples](https://github.com/sendbird/sendbird-chat-sample-android)

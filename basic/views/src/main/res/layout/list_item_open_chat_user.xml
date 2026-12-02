@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:clickable="true"
+    android:background="?attr/selectableItemBackground"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:paddingLeft="@dimen/activity_horizontal_margin"
+    android:paddingRight="@dimen/activity_horizontal_margin"
+    android:gravity="center_vertical">
+
+    <TextView
+        android:id="@+id/text_open_chat_date"
+        android:text="February 22nd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_centerHorizontal="true"
+        android:textColor="#000000"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="8dp"
+        android:gravity="center"
+        android:textSize="14sp" />
+
+    <ImageView
+        android:id="@+id/image_open_chat_profile"
+        android:contentDescription="@string/open_channel_chat_content_desc_profile"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_below="@id/text_open_chat_date"
+        android:layout_marginTop="4dp"
+        android:layout_alignParentLeft="true" />
+
+    <TextView
+        android:id="@+id/text_open_chat_nickname"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Terry"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:textColor="@color/openChatNicknameOther"
+        android:layout_toRightOf="@id/image_open_chat_profile"
+        android:layout_below="@id/text_open_chat_date"
+        android:layout_marginLeft="16dp"/>
+
+    <TextView
+        android:id="@+id/text_open_chat_message"
+        android:text="message"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:textColor="@color/openChatText"
+        android:layout_below="@id/text_open_chat_nickname"
+        android:layout_alignLeft="@id/text_open_chat_nickname" />
+
+    <TextView
+        android:id="@+id/text_open_chat_edited"
+        android:text="(edited)"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:textColor="#828282"
+        android:layout_below="@id/text_open_chat_message"
+        android:layout_alignLeft="@id/text_open_chat_message"
+        android:visibility="gone"/>
+
+    <LinearLayout
+        android:id="@+id/url_preview_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/text_open_chat_edited"
+        android:layout_alignStart="@id/text_open_chat_message"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/text_url_preview_site_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="240dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="12sp"
+            android:textColor="@color/openChatText" />
+
+        <TextView
+            android:id="@+id/text_url_preview_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="240dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/openChatText" />
+
+        <TextView
+            android:id="@+id/text_url_preview_description"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="240dp"
+            android:maxLines="3"
+            android:ellipsize="end"
+            android:textSize="12sp"
+            android:textColor="@color/openChatText" />
+
+        <ImageView
+            android:id="@+id/image_url_preview_main"
+            android:layout_width="240dp"
+            android:layout_height="148dp"
+            android:layout_marginTop="4dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+    </LinearLayout>
+
+    <TextView
+        android:text="11:36"
+        android:id="@+id/text_open_chat_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toRightOf="@id/text_open_chat_nickname"
+        android:layout_marginLeft="8dp"
+        android:layout_alignBaseline="@id/text_open_chat_nickname"
+        android:textSize="10sp"
+        android:textColor="#bebed1"/>
+
+</RelativeLayout>

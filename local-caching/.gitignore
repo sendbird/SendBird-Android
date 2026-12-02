@@ -17,3 +17,7 @@ tmp/
 .settings/
 .loadpath
 *.userprefs
+
+# Gradle / Kotlin build outputs
+build/
+.kotlin/

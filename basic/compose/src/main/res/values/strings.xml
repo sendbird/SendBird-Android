@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sendbird Chat</string>
+
+    <!-- Common -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="create">Create</string>
+    <string name="invite">Invite</string>
+    <string name="save">Save</string>
+    <string name="more_options">More options</string>
+    <string name="profile_image">Profile image</string>
+    <string name="empty_list">Nothing here yet</string>
+    <string name="retry">Retry</string>
+
+    <!-- Splash -->
+    <string name="splash_connecting">Connecting…</string>
+    <string name="splash_connect_failed">Could not connect. %1$s</string>
+
+    <!-- Login -->
+    <string name="login_user_id">User ID</string>
+    <string name="login_nickname">Nickname</string>
+    <string name="login_connect">Connect</string>
+
+    <!-- Main -->
+    <string name="settings">Settings</string>
+    <string name="group_channels">Group channels</string>
+    <string name="open_channels">Open channels</string>
+    <string name="create_group_channel">Create group channel</string>
+    <string name="create_open_channel">Create open channel</string>
+
+    <!-- Group channel list -->
+    <string name="file_uploaded">%1$s sent a file.</string>
+    <string name="leave_channel">Leave channel</string>
+    <string name="leave_channel_confirm">Leave %1$s?</string>
+    <string name="leave">Leave</string>
+    <string name="channel_options">Channel options</string>
+    <string name="unread_count_overflow">99+</string>
+    <string name="turn_push_on">Turn push notifications ON</string>
+    <string name="turn_push_off">Turn push notifications OFF</string>
+    <string name="push_turned_on">Push notifications have been turned ON</string>
+    <string name="push_turned_off">Push notifications have been turned OFF</string>
+
+    <!-- Group chat -->
+    <string name="members">Members</string>
+    <string name="invite_members">Invite members</string>
+    <string name="message_input_placeholder">Enter message</string>
+    <string name="send">Send</string>
+    <string name="attach">Attach</string>
+    <string name="attach_media">Photo or video</string>
+    <string name="attach_file">File</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="copy">Copy</string>
+    <string name="resend">Resend</string>
+    <string name="editing_message">Editing message</string>
+    <string name="cancel_edit">Cancel edit</string>
+    <string name="save_edit">Save edit</string>
+    <string name="failed_message_title">Message not sent</string>
+    <string name="failed_message_not_resendable">This message cannot be resent.</string>
+    <string name="message_sending">Sending</string>
+    <string name="message_failed">Failed</string>
+    <string name="message_sent">Sent</string>
+    <string name="message_delivered">Delivered</string>
+    <string name="message_read">Read</string>
+    <string name="message_edited">(edited)</string>
+    <string name="typing_one">%1$s is typing…</string>
+    <string name="typing_two">%1$s and %2$s are typing…</string>
+    <string name="typing_many">Several people are typing…</string>
+    <string name="upload_progress">Uploading %1$d%%</string>
+    <string name="file_icon">File</string>
+    <string name="video_thumbnail">Video</string>
+    <string name="photo">Photo</string>
+    <string name="url_preview">Link preview</string>
+
+    <!-- Members -->
+    <string name="member_info">Member info</string>
+    <string name="block_member">Block this member</string>
+    <string name="block_member_description">A blocked member cannot send you messages in any channel.</string>
+    <string name="user_id_me">%1$s (me)</string>
+
+    <!-- Open channels -->
+    <string name="participants">Participants</string>
+    <string name="open_channel_name">Channel name</string>
+
+    <!-- Settings -->
+    <string name="change_profile_image">Change profile image</string>
+    <string name="notifications">Notifications</string>
+    <string name="push_notifications">Push notifications</string>
+    <string name="show_previews">Show previews</string>
+    <string name="do_not_disturb">Do not disturb</string>
+    <string name="dnd_from">From</string>
+    <string name="dnd_to">To</string>
+    <string name="group_channel_section">Group channel</string>
+    <string name="distinct_by_default">Make group channel distinct by default</string>
+    <string name="blocked_users">Blocked users</string>
+    <string name="unblock">Unblock</string>
+    <string name="sdk_version">SDK version</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="select_time">Select time</string>
+    <string name="push_unregister_failed">Couldn\'t turn off push notifications. %1$s</string>
+
+    <!-- Media -->
+    <string name="video_player">Video player</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+
+    <!-- Push -->
+    <string name="notification_channel_name">New messages</string>
+    <string name="notification_hidden_preview">You have a new message.</string>
+
+    <plurals name="unread_messages">
+        <item quantity="one">%1$d unread message</item>
+        <item quantity="other">%1$d unread messages</item>
+    </plurals>
+    <plurals name="participant_count">
+        <item quantity="one">%1$d participant</item>
+        <item quantity="other">%1$d participants</item>
+    </plurals>
+</resources>

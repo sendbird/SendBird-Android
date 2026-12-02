@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only visible until Compose draws its first frame. The Compose theme lives in ui/theme. -->
+    <style name="Theme.SendbirdChat" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
