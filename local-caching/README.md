@@ -88,6 +88,17 @@ Both apps share the application ID `com.sendbird.localcaching.sample`, so instal
    - **Access token permission**: **Read & Write**. Otherwise, signing in without a token fails or new users aren't created.
    - **Access control list** > **Allow retrieving user list**: on. Otherwise, the screens that show the user list can't load it.
 
+   You can also change these settings with the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart) 0.7.0 or later, which requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x). `sendbird setup` signs you in and lets you select an organization and an application. Select your **test application** and save it as the default, because the next commands change the selected application:
+
+   ```bash
+   npm install -g @sendbird/cli@latest
+   sendbird setup
+   sendbird app auth-policy set --guest-user-policy 0 --yes
+   sendbird app sdk-acl set --allow-user-list-from-sdk true --yes
+   ```
+
+   To turn these settings off again, run the last two commands with `--guest-user-policy 2` and `--allow-user-list-from-sdk false`.
+
 A user that has been issued an access or session token always needs the token, so sign in with a user ID that has none. Before you launch your app, follow the [security tip](#-security-tip).
 
 All users in the same Sendbird application can chat with each other across platforms. Users in different applications can't.
