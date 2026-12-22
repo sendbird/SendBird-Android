@@ -94,27 +94,31 @@ Both apps share the application ID `com.sendbird.localcaching.sample`, so instal
    Use a test application only. Never turn these on in a production application.
 
    - **With the dashboard**: go to **Settings > Application > Security** of your test application. Set **Access token permission** to **Read & Write**, turn on **Access control list** > **Allow retrieving user list**, and save each section.
-   - **With the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart)** 0.7.0 or later: run these commands. The CLI requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x).
+   - **With the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart)** 0.7.0 or later: sign in, and then find the ID of your organization and of your test application. The email address of your Sendbird account must be verified. The CLI requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x).
 
    ```bash
    npm install -g @sendbird/cli@latest
 
-   # Sign in, select your test application, and save it as the default.
-   # The next commands change the selected application.
-   sendbird setup
+   sendbird login
+   sendbird org list
+   sendbird app list
+   ```
 
+   Replace `YOUR_ORG_ID` and `YOUR_APP_ID` in the next commands. Make sure that `YOUR_APP_ID` is the ID of a test application, not a production application:
+
+   ```bash
    # Allow sign-in without a token (0: allow, 1: read only, 2: deny, the default)
-   sendbird app auth-policy set --guest-user-policy 0 --yes
+   sendbird app auth-policy set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --guest-user-policy 0 --yes
 
    # Allow the SDK to retrieve the user list (default: false)
-   sendbird app sdk-acl set --allow-user-list-from-sdk true --yes
+   sendbird app sdk-acl set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --allow-user-list-from-sdk true --yes
    ```
 
    When you finish testing, turn them off again on the same dashboard page or with the CLI:
 
    ```bash
-   sendbird app auth-policy set --guest-user-policy 2 --yes
-   sendbird app sdk-acl set --allow-user-list-from-sdk false --yes
+   sendbird app auth-policy set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --guest-user-policy 2 --yes
+   sendbird app sdk-acl set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --allow-user-list-from-sdk false --yes
    ```
 
 A user that has been issued an access or session token always needs the token, so sign in with a user ID that has none. Before you launch your app, follow the [security tip](#-security-tip).
