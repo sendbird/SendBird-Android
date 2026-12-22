@@ -65,6 +65,8 @@ Both apps share the application ID `com.sendbird.android.sample`, so installing 
 
 ## Use your own Sendbird application
 
+If you're using the default sample App ID, you can skip this section.
+
 1. Create an application in the [Sendbird Dashboard](https://dashboard.sendbird.com).
 2. Replace the app ID:
    - `compose`: `APP_ID` in [`ChatSession.kt`](compose/src/main/java/com/sendbird/android/sample/compose/data/ChatSession.kt)
