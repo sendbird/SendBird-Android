@@ -84,20 +84,38 @@ Both apps share the application ID `com.sendbird.localcaching.sample`, so instal
 2. Replace the app ID:
    - `compose`: `APP_ID` in [`ChatSession.kt`](compose/src/main/java/com/sendbird/localcaching/sample/compose/data/ChatSession.kt)
    - `views`: `APP_ID` in [`BaseApplication.kt`](views/src/main/java/com/sendbird/localcaching/sample/main/BaseApplication.kt)
-3. For security, signing in without a token and retrieving the user list are turned off by default in new Sendbird applications. The sample signs in with a user ID only and shows the user list when you create a channel or invite users. In the dashboard, go to **Settings > Application > Security** of your **test application** and change these settings if they are different:
-   - **Access token permission**: **Read & Write**. Otherwise, signing in without a token fails or new users aren't created.
-   - **Access control list** > **Allow retrieving user list**: on. Otherwise, the screens that show the user list can't load it.
+3. **These settings are off by default. Turn them on only to run this sample.** The sample signs in with a user ID only and shows the user list when you create a channel or invite users.
 
-   You can also change these settings with the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart) 0.7.0 or later, which requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x). `sendbird setup` signs you in and lets you select an organization and an application. Select your **test application** and save it as the default, because the next commands change the selected application:
+   | Setting | Default | For this sample |
+   |---|---|---|
+   | Sign in without a token | Off (**Deny login**) | On (**Read & Write**) |
+   | Retrieve the user list from the SDK | Off | On |
+
+   Use a test application only. Never turn these on in a production application.
+
+   - **With the dashboard**: go to **Settings > Application > Security** of your test application. Set **Access token permission** to **Read & Write**, turn on **Access control list** > **Allow retrieving user list**, and save each section.
+   - **With the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart)** 0.7.0 or later: run these commands. The CLI requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x).
 
    ```bash
    npm install -g @sendbird/cli@latest
+
+   # Sign in, select your test application, and save it as the default.
+   # The next commands change the selected application.
    sendbird setup
+
+   # Allow sign-in without a token (0: allow, 1: read only, 2: deny, the default)
    sendbird app auth-policy set --guest-user-policy 0 --yes
+
+   # Allow the SDK to retrieve the user list (default: false)
    sendbird app sdk-acl set --allow-user-list-from-sdk true --yes
    ```
 
-   To turn these settings off again, run the last two commands with `--guest-user-policy 2` and `--allow-user-list-from-sdk false`.
+   When you finish testing, turn them off again on the same dashboard page or with the CLI:
+
+   ```bash
+   sendbird app auth-policy set --guest-user-policy 2 --yes
+   sendbird app sdk-acl set --allow-user-list-from-sdk false --yes
+   ```
 
 A user that has been issued an access or session token always needs the token, so sign in with a user ID that has none. Before you launch your app, follow the [security tip](#-security-tip).
 
