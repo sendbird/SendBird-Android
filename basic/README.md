@@ -57,7 +57,7 @@ The Client Plugin runs local shell scripts as hooks. Review [What runs on your m
 
 1. Clone this repository and open the folder that contains this README in Android Studio.
 2. Pick the run configuration: `compose` or `views`.
-3. Run it on a device or an emulator. Sign in with any user ID. With the default dashboard settings, a user that doesn't exist is created on the first sign-in.
+3. Run it on a device or an emulator. Sign in with any user ID. A user that doesn't exist is created on the first sign-in.
 
 Both apps share the application ID `com.sendbird.android.sample`, so installing one replaces the other on the same device.
 
@@ -69,6 +69,11 @@ Both apps share the application ID `com.sendbird.android.sample`, so installing 
 2. Replace the app ID:
    - `compose`: `APP_ID` in [`ChatSession.kt`](compose/src/main/java/com/sendbird/android/sample/compose/data/ChatSession.kt)
    - `views`: `APP_ID` in [`BaseApplication.kt`](views/src/main/java/com/sendbird/android/sample/main/BaseApplication.kt)
+3. The sample signs in with a user ID only and shows the user list when you create a channel or invite users. In the dashboard, go to **Settings > Application > Security** of your **test application** and change these settings if they are different:
+   - **Access token permission**: **Read & Write**. Otherwise, signing in without a token fails or new users aren't created.
+   - **Access control list** > **Allow retrieving user list**: on. Otherwise, the screens that show the user list can't load it.
+
+A user that has been issued an access or session token always needs the token, so sign in with a user ID that has none. Before you launch your app, follow the [security tip](#-security-tip).
 
 All users in the same Sendbird application can chat with each other across platforms. Users in different applications can't.
 
@@ -178,11 +183,11 @@ Both apps implement the features below.
 
 ## 🔒 Security tip
 
-When you create a Sendbird application in the dashboard, the default security settings are permissive so that you can run samples and write your first code quickly.
+The settings that this sample needs are for testing only. Don't use them in production.
 
 Before launching, review **Settings > Application > Security** in the dashboard:
 
-- Set **Access token permission** so that users without an access or session token can't sign in. With the default setting, anyone can sign in as any user ID. After the change, your server issues the tokens that users sign in with.
+- Set **Access token permission** to **Deny login** so that users without an access or session token can't sign in. With **Read & Write**, anyone can sign in as any user ID that has no token. After the change, your server issues the tokens that users sign in with.
 - In **Access control list**, review **Allow creating open channels**, **Allow creating group channels** and **Allow retrieving user list**. Most apps should turn them off.
 
 The code that relies on the access control list is marked with `SECURITY TIPS` comments.
