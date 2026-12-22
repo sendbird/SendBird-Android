@@ -59,7 +59,7 @@ cd SendBird-Android/local-caching   // Chat (Local Caching) sample
 
 Open the sample's folder in Android Studio, pick the `compose` or `views` run configuration, and run it on a device or an emulator.
 
-To run a sample with your own Sendbird application, the application must allow signing in without a token and retrieving the user list. See **Use your own Sendbird application** in the README of [Chat](basic/README.md#use-your-own-sendbird-application) or [Chat (Local Caching)](local-caching/README.md#use-your-own-sendbird-application).
+For security, signing in without a token and retrieving the user list are turned off by default in new Sendbird applications. To run a sample with your own Sendbird application, the application must allow signing in without a token and retrieving the user list. See **Use your own Sendbird application** in the README of [Chat](basic/README.md#use-your-own-sendbird-application) or [Chat (Local Caching)](local-caching/README.md#use-your-own-sendbird-application).
 
 ## 🔒 Security tip
 

@@ -84,7 +84,7 @@ Both apps share the application ID `com.sendbird.localcaching.sample`, so instal
 2. Replace the app ID:
    - `compose`: `APP_ID` in [`ChatSession.kt`](compose/src/main/java/com/sendbird/localcaching/sample/compose/data/ChatSession.kt)
    - `views`: `APP_ID` in [`BaseApplication.kt`](views/src/main/java/com/sendbird/localcaching/sample/main/BaseApplication.kt)
-3. The sample signs in with a user ID only and shows the user list when you create a channel or invite users. In the dashboard, go to **Settings > Application > Security** of your **test application** and change these settings if they are different:
+3. For security, signing in without a token and retrieving the user list are turned off by default in new Sendbird applications. The sample signs in with a user ID only and shows the user list when you create a channel or invite users. In the dashboard, go to **Settings > Application > Security** of your **test application** and change these settings if they are different:
    - **Access token permission**: **Read & Write**. Otherwise, signing in without a token fails or new users aren't created.
    - **Access control list** > **Allow retrieving user list**: on. Otherwise, the screens that show the user list can't load it.
 
