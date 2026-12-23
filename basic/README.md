@@ -27,6 +27,8 @@ For an app that caches channels and messages on the device with `GroupChannelCol
 
 ## Build with Claude Code or Codex
 
+> **Already added the Sendbird marketplace?** If it points to `sendbird/sendbird-plugins`, skip the marketplace add command below. If it points to an older source, remove that source with `claude plugin marketplace remove sendbird` or `codex plugin marketplace remove sendbird` before adding the current one. See the [plugin installation guide](https://tools.docs.sendbird.com/plugins/client).
+
 If you only want to create test users for this sample, install the plugins and run the CLI setup below. Skip the Client Plugin’s `setup --product chat` step and use the [test user prompt](#use-your-own-sendbird-application) instead.
 
 The [Sendbird Client Plugin](https://tools.docs.sendbird.com/plugins/client) is Sendbird's official plugin for Claude Code and Codex. It adds Sendbird Chat, UIKit, and Calls (1-to-1 voice and video calls) to iOS, Android, React, and React Native apps, writing code from Sendbird documentation and the Sendbird SDK installed in your project. Its source is at [sendbird/sendbird-client-plugin](https://github.com/sendbird/sendbird-client-plugin).

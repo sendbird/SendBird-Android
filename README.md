@@ -20,6 +20,8 @@ Each sample's README explains how to run it, how to use your own Sendbird applic
 
 ## Build with Claude Code or Codex
 
+> **Already added the Sendbird marketplace?** If it points to `sendbird/sendbird-plugins`, skip the marketplace add command below. If it points to an older source, remove that source with `claude plugin marketplace remove sendbird` or `codex plugin marketplace remove sendbird` before adding the current one. See the [plugin installation guide](https://tools.docs.sendbird.com/plugins/client).
+
 To create test users for an existing sample, follow the instructions for [Chat](basic/README.md#use-your-own-sendbird-application) or [Chat with local caching](local-caching/README.md#use-your-own-sendbird-application). The Client Plugin’s `setup --product chat` step below is for adding Chat to your own project.
 
 The [Sendbird Client Plugin](https://tools.docs.sendbird.com/plugins/client) is Sendbird's official plugin for Claude Code and Codex. It adds Sendbird Chat, UIKit, and Calls (1-to-1 voice and video calls) to iOS, Android, React, and React Native apps, writing code from Sendbird documentation and the Sendbird SDK installed in your project. Its source is at [sendbird/sendbird-client-plugin](https://github.com/sendbird/sendbird-client-plugin).
