@@ -46,6 +46,12 @@ class SelectableUsers(
         }
     }
 
+    fun setUsers(newUsers: List<SelectableUser>) {
+        users = newUsers
+        _selectedIds.update { it.intersect(newUsers.map { user -> user.userId }.toSet()) }
+        publish()
+    }
+
     fun setSelected(userId: String, selected: Boolean) {
         _selectedIds.update { if (selected) it + userId else it - userId }
         publish()

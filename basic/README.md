@@ -27,6 +27,8 @@ For an app that caches channels and messages on the device with `GroupChannelCol
 
 ## Build with Claude Code or Codex
 
+If you only want to create test users for this sample, install the plugins and run the CLI setup below. Skip the Client Plugin’s `setup --product chat` step and use the [test user prompt](#use-your-own-sendbird-application) instead.
+
 The [Sendbird Client Plugin](https://tools.docs.sendbird.com/plugins/client) is Sendbird's official plugin for Claude Code and Codex. It adds Sendbird Chat, UIKit, and Calls (1-to-1 voice and video calls) to iOS, Android, React, and React Native apps, writing code from Sendbird documentation and the Sendbird SDK installed in your project. Its source is at [sendbird/sendbird-client-plugin](https://github.com/sendbird/sendbird-client-plugin).
 
 The [Sendbird CLI plugin](https://tools.docs.sendbird.com/plugins/cli) signs you in to Sendbird and manages your apps, users, and channels, and the Client Plugin can take the App ID from the app you choose there. The CLI plugin needs Node.js, and its setup installs the Sendbird CLI with npm if it is missing. See the [CLI plugin guide](https://tools.docs.sendbird.com/plugins/cli) for the supported Node.js versions.
@@ -72,11 +74,11 @@ If you're using the default sample App ID, you can skip this section.
 3. **Keep sign-in without a token off.** This is the default (**Settings > Application > Security > Access token permission > Deny login**). The sample signs in with a user ID and an access token. Create two test users, `sample-alice` and `sample-bob`, with an access token in a test application:
 
    - **With the dashboard**: open your test application in the [Sendbird Dashboard](https://dashboard.sendbird.com), go to **Users**, create the two users, and issue an access token for each user.
-   - **With the [Sendbird Client Plugin](https://tools.docs.sendbird.com/plugins/client)** for Claude Code or Codex, install the CLI and sign in as shown below. Replace `YOUR_APP_ID` with your test app ID, then ask the plugin in an interactive session:
+   - **With the [Sendbird Client Plugin](https://tools.docs.sendbird.com/plugins/client)** for Claude Code or Codex, [install the plugins and sign in](#build-with-claude-code-or-codex). Replace `YOUR_APP_ID` with your test app ID, then ask the plugin in an interactive session:
 
      > In test app `YOUR_APP_ID`, create `sample-alice` and `sample-bob`. For existing users, ask before issuing new tokens. Save each access token to a separate private file under `.sendbird-client/sample-users/` and tell me the paths. Keep tokens out of chat and Git. Leave the code and app settings unchanged.
 
-     Confirm the target app before approving. Delete the files after testing.
+     Confirm the target app before approving. Copy the `access_token` field from each file to the matching device and delete the files after testing.
    - **With the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart)** 0.7.0 or later: sign in, and then find the ID of your organization and of your test application. The email address of your Sendbird account must be verified. The CLI requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x).
 
    ```bash
@@ -96,7 +98,7 @@ If you're using the default sample App ID, you can skip this section.
 
    Enter one user’s ID, access token, and nickname on the sign-in screen. To chat between the two, sign in as the other user on a second device or emulator. The sample saves the token on the device and signs in automatically after the app restarts. Signing out deletes it.
 
-   **In production, your app must get the token of the signed-in user from your own server**, which issues it with the Platform API, and get a new one when it expires. Never put a Platform API token in your app.
+   The sample stores the access token in app-private preferences for convenience. **In production, obtain user tokens from your server**, which issues them through the Platform API. Follow your app’s secure storage policy and renew expired tokens through your server. Never embed a Platform API token in the app.
 4. **Keep retrieving the user list from the SDK off.** This is also the default (**Settings > Application > Security > Access control list > Allow retrieving user list**). When you create a channel or invite users, the sample shows only the test users in `SENDBIRD_SAMPLE_USER_IDS` in [`gradle.properties`](gradle.properties), not all users of the application. The default is `sample-alice,sample-bob`. To use other test users, list their user IDs, separated by commas, and build the app again. The users must exist in your application. Never put an access token in this file.
 
    In production, get the users that a user can chat with from your own server.
@@ -104,6 +106,13 @@ If you're using the default sample App ID, you can skip this section.
 Before you launch your app, follow the [security tip](#-security-tip).
 
 All users in the same Sendbird application can chat with each other across platforms. Users in different applications can't.
+
+### Troubleshooting
+
+- **Sign-in fails.** Check that the user belongs to the application you selected. Copy only the value of `access_token` from that user’s file, without the quotes. If the token was revoked, enter a new one.
+- **The CLI cannot save the token.** Choose a new file path for `--secret-output` in a private directory outside the repository. If the user already exists, use the saved token or issue a new one in the dashboard.
+- **The user list is empty.** Check the IDs in `SENDBIRD_SAMPLE_USER_IDS` in `gradle.properties` and rebuild. The picker excludes your own ID.
+- **You want to invite a third user.** Create `sample-charlie` in the same test app, set `SENDBIRD_SAMPLE_USER_IDS=sample-alice,sample-bob,sample-charlie`, and rebuild. Create a channel with Alice and Bob, then invite Charlie.
 
 ## Code snippets
 
@@ -195,7 +204,7 @@ The pending message shows right away. The sent or failed message replaces it.
 
 Both apps implement the features below.
 
-- Sign in with a user ID, an access token and a nickname. A user without an access token stays signed in on the next launch
+- Sign in with a user ID, an access token and a nickname. The sample restores the saved session on the next launch
 - **Group channels**
   - Channel list with the last message, unread count and typing indicator, updated in real time, and pull to refresh
   - Create a 1:1 or group channel, invite members, leave a channel

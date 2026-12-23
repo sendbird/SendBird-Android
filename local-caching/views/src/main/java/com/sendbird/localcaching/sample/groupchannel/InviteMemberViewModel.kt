@@ -27,7 +27,7 @@ class InviteMemberViewModel(
 
     private val channelUrl: String = checkNotNull(savedStateHandle[KEY_CHANNEL_URL])
 
-    private val users = SelectableUsers(showCheckBox = true, initialUsers = SampleUsers.others())
+    private val users = SelectableUsers(showCheckBox = true)
 
     val items: StateFlow<List<SelectableUserItem>> = users.items
     val selectedIds: StateFlow<Set<String>> = users.selectedIds
@@ -39,6 +39,17 @@ class InviteMemberViewModel(
 
     private val _events = Channel<InviteMemberEvent>(Channel.BUFFERED)
     val events: Flow<InviteMemberEvent> = _events.receiveAsFlow()
+
+    init {
+        GroupChannel.getChannel(channelUrl) { channel, e ->
+            if (e != null || channel == null) {
+                onInviteFailed("getChannel() failed.", e)
+                return@getChannel
+            }
+            val memberIds = channel.members.map { it.userId }.toSet()
+            users.setUsers(SampleUsers.others().filterNot { it.userId in memberIds })
+        }
+    }
 
     fun setSelected(userId: String, selected: Boolean) {
         users.setSelected(userId, selected)
