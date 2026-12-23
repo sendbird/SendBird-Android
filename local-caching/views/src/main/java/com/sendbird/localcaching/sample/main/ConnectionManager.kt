@@ -1,9 +1,11 @@
 package com.sendbird.localcaching.sample.main
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import com.sendbird.android.ConnectionState
 import com.sendbird.android.SendbirdChat
+import com.sendbird.android.exception.SendbirdError
 import com.sendbird.android.exception.SendbirdException
 import com.sendbird.android.handler.ConnectionHandler
 import com.sendbird.android.params.UserUpdateParams
@@ -35,6 +37,16 @@ object ConnectionManager {
     private const val TAG = "ConnectionManager"
     private const val NICKNAME_HANDLER_ID = "CONNECTION_HANDLER_UPDATE_NICKNAME"
 
+    /** The connect errors that retrying cannot fix, so the user must log in again. */
+    private val REFUSED_USER_ERRORS = setOf(
+        SendbirdError.ERR_USER_DEACTIVATED,
+        SendbirdError.ERR_USER_NOT_EXIST,
+        SendbirdError.ERR_INVALID_TOKEN,
+        SendbirdError.ERR_SESSION_TOKEN_REVOKED,
+    )
+
+    private lateinit var appContext: Context
+
     // Logout must finish even when the screen that started it is gone.
     private val appScope = MainScope()
 
@@ -42,7 +54,18 @@ object ConnectionManager {
     // thread, where the SDK calls back by default.
     private val actionsWaitingForLogin = mutableListOf<(loggedIn: Boolean) -> Unit>()
 
+    /**
+     * The access token the user entered. It is kept in memory only, so after the app restarts, the
+     * server can refuse the saved user, who then has to log in again. In production, your app must
+     * get the token of the signed-in user from your own server, which issues it with the Platform API.
+     */
+    private var accessToken: String? = null
+
     val isLoggedIn: Boolean get() = AppPreferences.connected
+
+    fun init(appContext: Context) {
+        this.appContext = appContext
+    }
 
     /**
      * Connects as the given user. With local caching, a user who has connected on this device
@@ -51,19 +74,24 @@ object ConnectionManager {
      * @param nickname The nickname to set once connected, or null to keep the current one. A
      *                 failure to set it is only logged and does not fail the login.
      */
-    fun login(userId: String, nickname: String?, onResult: (LoginResult) -> Unit) {
-        SendbirdChat.connect(userId) { user, e ->
+    fun login(userId: String, accessToken: String?, nickname: String?, onResult: (LoginResult) -> Unit) {
+        SendbirdChat.connect(userId, accessToken) { user, e ->
             val result = when {
                 user == null -> LoginResult.Failed(e)
                 e != null -> LoginResult.Offline
                 else -> LoginResult.Connected
             }
-            if (result !is LoginResult.Failed && nickname != null) {
-                runWhenConnected { updateNickname(nickname) }
+            if (result !is LoginResult.Failed) {
+                this.accessToken = accessToken
+                if (nickname != null) runWhenConnected { updateNickname(nickname) }
             }
             onResult(result)
         }
     }
+
+    /** Logs in the saved user again, with the access token when this process still has it. */
+    fun loginSavedUser(onResult: (LoginResult) -> Unit) =
+        login(AppPreferences.userId, accessToken, nickname = null, onResult)
 
     /**
      * Unregisters this device's push token, then disconnects and forgets the user.
@@ -79,6 +107,7 @@ object ConnectionManager {
             SendbirdChat.removeConnectionHandler(NICKNAME_HANDLER_ID)
             SendbirdChat.disconnect {
                 AppPreferences.connected = false
+                accessToken = null
                 UploadCopies.deleteAll(appContext)
                 onLoggedOut()
             }
@@ -125,8 +154,14 @@ object ConnectionManager {
         actionsWaitingForLogin += action
         if (actionsWaitingForLogin.size > 1) return
 
-        login(AppPreferences.userId, nickname = null) { result ->
-            if (result is LoginResult.Failed) Log.e(TAG, "Login failed.", result.e)
+        loginSavedUser { result ->
+            if (result is LoginResult.Failed) {
+                Log.e(TAG, "Login failed.", result.e)
+                if (isLoggedIn && result.e?.code in REFUSED_USER_ERRORS) {
+                    AppPreferences.connected = false
+                    openLogin()
+                }
+            }
             val actions = actionsWaitingForLogin.toList()
             actionsWaitingForLogin.clear()
             actions.forEach { it(result !is LoginResult.Failed) }
@@ -139,6 +174,14 @@ object ConnectionManager {
      */
     fun keepConnectedInBackground(keep: Boolean) {
         SendbirdChat.autoBackgroundDetection = !keep
+    }
+
+    /** The server refused the saved user, for example because the access token is missing. */
+    private fun openLogin() {
+        appContext.startActivity(
+            Intent(appContext, LoginActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
     }
 
     /** After an offline login, the SDK reports its first successful connection as a reconnection. */

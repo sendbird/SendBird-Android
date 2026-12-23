@@ -68,6 +68,23 @@
             android:layout_marginTop="32dp">
 
             <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edittext_login_access_token"
+                android:hint="@string/login_access_token"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:imeOptions="actionNext"
+                android:saveEnabled="false"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp">
+
+            <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edittext_login_user_nickname"
                 android:hint="@string/login_user_nickname"
                 android:inputType="textVisiblePassword"

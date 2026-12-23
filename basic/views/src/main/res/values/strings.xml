@@ -11,6 +11,7 @@
     <string name="blocked_members_list">Blocked members</string>
 
     <string name="login_user_id">User ID</string>
+    <string name="login_access_token">Access token</string>
     <string name="login_user_nickname">Nickname</string>
     <string name="login_connect">Connect</string>
     <string name="login_disconnect">Disconnect</string>

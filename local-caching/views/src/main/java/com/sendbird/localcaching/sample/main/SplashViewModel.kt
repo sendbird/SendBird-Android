@@ -37,7 +37,7 @@ class SplashViewModel : ViewModel() {
             return
         }
 
-        ConnectionManager.login(userId, nickname = null) { result ->
+        ConnectionManager.loginSavedUser { result ->
             if (result is LoginResult.Failed) {
                 // Nothing is cached for this user and the server could not be reached, or the
                 // server rejected the user, in which case the SDK does not use the cached user.

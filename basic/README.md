@@ -57,7 +57,7 @@ The Client Plugin runs local shell scripts as hooks. Review [What runs on your m
 
 1. Clone this repository and open the folder that contains this README in Android Studio.
 2. Pick the run configuration: `compose` or `views`.
-3. Run it on a device or an emulator. Sign in with any user ID. A user that doesn't exist is created on the first sign-in.
+3. Run it on a device or an emulator. With the shared test application, sign in with any user ID and leave **Access token** empty. A user that doesn't exist is created on the first sign-in. With your own application, enter an access token too, as described in [Use your own Sendbird application](#use-your-own-sendbird-application).
 
 Both apps share the application ID `com.sendbird.android.sample`, so installing one replaces the other on the same device.
 
@@ -71,16 +71,9 @@ If you're using the default sample App ID, you can skip this section.
 2. Replace the app ID:
    - `compose`: `APP_ID` in [`ChatSession.kt`](compose/src/main/java/com/sendbird/android/sample/compose/data/ChatSession.kt)
    - `views`: `APP_ID` in [`BaseApplication.kt`](views/src/main/java/com/sendbird/android/sample/main/BaseApplication.kt)
-3. **These settings are off by default. Turn them on only to run this sample.** The sample signs in with a user ID only and shows the user list when you create a channel or invite users.
+3. **Keep sign-in without a token off.** This is the default (**Settings > Application > Security > Access token permission > Deny login**). The sample signs in with a user ID and an access token. Create test users with an access token in a test application:
 
-   | Setting | Default | For this sample |
-   |---|---|---|
-   | Sign in without a token | Off (**Deny login**) | On (**Read & Write**) |
-   | Retrieve the user list from the SDK | Off | On |
-
-   Use a test application only. Never turn these on in a production application.
-
-   - **With the dashboard**: go to **Settings > Application > Security** of your test application. Set **Access token permission** to **Read & Write**, turn on **Access control list** > **Allow retrieving user list**, and save each section.
+   - **With the dashboard**: open your test application in the [Sendbird Dashboard](https://dashboard.sendbird.com), go to **Users**, create a user, and issue an access token for the user.
    - **With the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart)** 0.7.0 or later: sign in, and then find the ID of your organization and of your test application. The email address of your Sendbird account must be verified. The CLI requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x).
 
    ```bash
@@ -91,24 +84,31 @@ If you're using the default sample App ID, you can skip this section.
    sendbird app list
    ```
 
-   Replace `YOUR_ORG_ID` and `YOUR_APP_ID` in the next commands. Make sure that `YOUR_APP_ID` is the ID of a test application, not a production application:
+   Replace `YOUR_ORG_ID` and `YOUR_APP_ID` in the next command. Make sure that `YOUR_APP_ID` is the ID of a test application, not a production application. The command saves the response, which contains the `access_token` of the new user, to a file. Delete the file when you no longer need it:
 
    ```bash
-   # Allow sign-in without a token (0: allow, 1: read only, 2: deny, the default)
-   sendbird app auth-policy set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --guest-user-policy 0 --yes
+   sendbird chat user create --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --user-id USER_ID --nickname NICKNAME --issue-access-token true --secret-output ~/sendbird-test-user.json --yes
+   ```
 
-   # Allow the SDK to retrieve the user list (default: false)
+   Enter the user ID and the access token on the sign-in screen. The sample keeps the token in memory only, so enter it again after the app restarts.
+
+   **In production, your app must get the token of the signed-in user from your own server**, which issues it with the Platform API. Never put a Platform API token in your app.
+4. **Retrieving the user list from the SDK is off by default. Turn it on only to run this sample.** The sample shows the user list when you create a channel or invite users. Use a test application only. Never turn this on in a production application unless your app needs it.
+
+   - **With the dashboard**: go to **Settings > Application > Security** of your test application, turn on **Access control list** > **Allow retrieving user list**, and save.
+   - **With the Sendbird CLI**:
+
+   ```bash
    sendbird app sdk-acl set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --allow-user-list-from-sdk true --yes
    ```
 
-   When you finish testing, turn them off again on the same dashboard page or with the CLI:
+   When you finish testing, turn it off again on the same dashboard page or with the CLI:
 
    ```bash
-   sendbird app auth-policy set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --guest-user-policy 2 --yes
    sendbird app sdk-acl set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --allow-user-list-from-sdk false --yes
    ```
 
-A user that has been issued an access or session token always needs the token, so sign in with a user ID that has none. Before you launch your app, follow the [security tip](#-security-tip).
+Before you launch your app, follow the [security tip](#-security-tip).
 
 All users in the same Sendbird application can chat with each other across platforms. Users in different applications can't.
 
@@ -125,7 +125,7 @@ val params = InitParams(appId = APP_ID, context = context, useCaching = false)
 SendbirdChat.initFlow(params)
     .collect { result -> if (result is InitResult.Success) initialized.complete(Unit) }
 
-val authUser = SendbirdChat.awaitConnect(userId)
+val authUser = SendbirdChat.awaitConnect(userId, accessToken)
 ```
 
 ### List group channels
@@ -202,7 +202,7 @@ The pending message shows right away. The sent or failed message replaces it.
 
 Both apps implement the features below.
 
-- Sign in with a user ID and a nickname, and stay signed in on the next launch
+- Sign in with a user ID, an access token and a nickname. A user without an access token stays signed in on the next launch
 - **Group channels**
   - Channel list with the last message, unread count and typing indicator, updated in real time, and pull to refresh
   - Create a 1:1 or group channel, invite members, leave a channel
@@ -218,11 +218,11 @@ Both apps implement the features below.
 
 ## 🔒 Security tip
 
-The settings that this sample needs are for testing only. Don't use them in production.
+Allowing the SDK to retrieve the user list, which this sample needs, is for testing only. Don't use it in production.
 
 Before launching, review **Settings > Application > Security** in the dashboard:
 
-- Set **Access token permission** to **Deny login** so that users without an access or session token can't sign in. With **Read & Write**, anyone can sign in as any user ID that has no token. After the change, your server issues the tokens that users sign in with.
+- Set **Access token permission** to **Deny login** so that users without an access or session token can't sign in. With **Read & Write**, anyone can sign in as any user ID that has no token. Your server issues the tokens that users sign in with.
 - In **Access control list**, review **Allow creating open channels**, **Allow creating group channels** and **Allow retrieving user list**. Most apps should turn them off.
 
 The code that relies on the access control list is marked with `SECURITY TIPS` comments.

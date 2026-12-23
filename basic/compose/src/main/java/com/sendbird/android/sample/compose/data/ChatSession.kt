@@ -128,9 +128,14 @@ class ChatSession(
         }
     }
 
-    suspend fun connect(userId: String, nickname: String? = null) {
+    /**
+     * [accessToken] is only passed to the SDK and never saved, so the user enters it again when the
+     * server refuses the saved user after the app restarts. In production, your app must get the
+     * token of the signed-in user from your own server, which issues it with the Platform API.
+     */
+    suspend fun connect(userId: String, accessToken: String? = null, nickname: String? = null) {
         initialized.await()
-        val authUser = SendbirdChat.awaitConnect(userId)
+        val authUser = SendbirdChat.awaitConnect(userId, accessToken)
         var savedNickname = authUser.user.nickname
         if (!nickname.isNullOrBlank() && nickname != savedNickname) {
             SendbirdChat.awaitUpdateCurrentUserInfo(UserUpdateParams().apply { this.nickname = nickname })

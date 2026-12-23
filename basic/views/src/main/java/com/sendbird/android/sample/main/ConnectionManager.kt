@@ -1,12 +1,14 @@
 package com.sendbird.android.sample.main
 
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.util.Log
 import com.sendbird.android.ConnectionState
 import com.sendbird.android.SendbirdChat
+import com.sendbird.android.exception.SendbirdError
 import com.sendbird.android.exception.SendbirdException
 import com.sendbird.android.handler.ConnectionHandler
 import com.sendbird.android.params.UserUpdateParams
@@ -25,15 +27,32 @@ object ConnectionManager {
 
     private const val TAG = "ConnectionManager"
 
+    /** The connect errors that retrying cannot fix, so the user must log in again. */
+    private val REFUSED_USER_ERRORS = setOf(
+        SendbirdError.ERR_USER_DEACTIVATED,
+        SendbirdError.ERR_USER_NOT_EXIST,
+        SendbirdError.ERR_INVALID_TOKEN,
+        SendbirdError.ERR_SESSION_TOKEN_REVOKED,
+    )
+
     // Logout must finish even when the screen that started it is gone.
     private val appScope = MainScope()
 
+    private lateinit var appContext: Context
     private lateinit var connectivityManager: ConnectivityManager
     private var isWaitingForNetwork = false
+
+    /**
+     * The access token the user entered. It is kept in memory only, so after the app restarts, the
+     * server can refuse the saved user, who then has to log in again. In production, your app must
+     * get the token of the signed-in user from your own server, which issues it with the Platform API.
+     */
+    private var accessToken: String? = null
 
     val isLoggedIn: Boolean get() = AppPreferences.connected
 
     fun init(appContext: Context) {
+        this.appContext = appContext
         connectivityManager = appContext.getSystemService(ConnectivityManager::class.java)
     }
 
@@ -41,20 +60,30 @@ object ConnectionManager {
      * Connects as the given user, then sets [nickname] unless it is null. A failure to set the
      * nickname is only logged and does not fail the login.
      */
-    fun login(userId: String, nickname: String?, onResult: (SendbirdException?) -> Unit) {
-        SendbirdChat.connect(userId) { _, e ->
-            if (e == null && nickname != null) updateNickname(nickname)
+    fun login(userId: String, accessToken: String?, nickname: String?, onResult: (SendbirdException?) -> Unit) {
+        SendbirdChat.connect(userId, accessToken) { _, e ->
+            if (e == null) {
+                this.accessToken = accessToken
+                if (nickname != null) updateNickname(nickname)
+            }
             onResult(e)
         }
     }
 
     /**
      * Connects the saved user. When that fails because the device is offline, for example at
-     * startup, this tries again once a network is available.
+     * startup, this tries again once a network is available. When the server refuses the user,
+     * [isLoggedIn] becomes false.
      */
     fun connectSavedUser(onResult: (SendbirdException?) -> Unit = {}) {
-        SendbirdChat.connect(AppPreferences.userId) { _, e ->
-            if (e != null && isLoggedIn && !isOnline()) connectWhenOnline()
+        SendbirdChat.connect(AppPreferences.userId, accessToken) { _, e ->
+            if (e != null && isLoggedIn) {
+                if (e.code in REFUSED_USER_ERRORS) {
+                    AppPreferences.connected = false
+                } else if (!isOnline()) {
+                    connectWhenOnline()
+                }
+            }
             onResult(e)
         }
     }
@@ -66,7 +95,15 @@ object ConnectionManager {
      */
     private fun ensureConnected() {
         if (!isLoggedIn || SendbirdChat.connectionState != ConnectionState.CLOSED) return
-        if (!SendbirdChat.reconnect()) connectSavedUser()
+        if (!SendbirdChat.reconnect()) connectSavedUser { if (!isLoggedIn) openLogin() }
+    }
+
+    /** The server refused the saved user, for example because the access token is missing. */
+    private fun openLogin() {
+        appContext.startActivity(
+            Intent(appContext, LoginActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
     }
 
     private fun isOnline(): Boolean =
@@ -97,6 +134,7 @@ object ConnectionManager {
             unregisterPushHandler()
             SendbirdChat.disconnect {
                 AppPreferences.connected = false
+                accessToken = null
                 UploadCopies.deleteAll(appContext)
                 onLoggedOut()
             }
