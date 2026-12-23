@@ -89,6 +89,7 @@ If you're using the default sample App ID, you can skip this section.
 3. **Keep sign-in without a token off.** This is the default (**Settings > Application > Security > Access token permission > Deny login**). The sample signs in with a user ID and an access token. Create two test users, `sample-alice` and `sample-bob`, with an access token in a test application:
 
    - **With the dashboard**: open your test application in the [Sendbird Dashboard](https://dashboard.sendbird.com), go to **Users**, create the two users, and issue an access token for each user.
+   - **With the [Sendbird Client Plugin](https://tools.docs.sendbird.com/plugins/client)** for Claude Code or Codex: ask it to create the test users `sample-alice` and `sample-bob` without changing the code, and give it the ID of your test application. It creates the users with the Sendbird CLI, which must be installed and signed in as described in the next item, and tells you which files contain the access tokens. Delete the files when you no longer need them.
    - **With the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart)** 0.7.0 or later: sign in, and then find the ID of your organization and of your test application. The email address of your Sendbird account must be verified. The CLI requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x).
 
    ```bash
