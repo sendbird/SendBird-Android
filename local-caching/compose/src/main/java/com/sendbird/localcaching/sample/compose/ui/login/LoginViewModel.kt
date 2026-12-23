@@ -39,7 +39,7 @@ class LoginViewModel(
     @OptIn(SavedStateHandleSaveableApi::class)
     val nickname: TextFieldState = savedStateHandle.saveable("nickname", saver = TextFieldState.Saver) { TextFieldState() }
 
-    /** Not in [SavedStateHandle], because the token must stay in memory only. */
+    /** Not in [SavedStateHandle], because the token is saved only after the login succeeds. */
     val accessToken = TextFieldState()
 
     init {

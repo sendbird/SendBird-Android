@@ -8,6 +8,7 @@ object AppPreferences {
 
     private const val PREFERENCE_KEY_USER_ID = "userId"
     private const val PREFERENCE_KEY_NICKNAME = "nickname"
+    private const val PREFERENCE_KEY_ACCESS_TOKEN = "accessToken"
     private const val PREFERENCE_KEY_CONNECTED = "connected"
 
     private const val PREFERENCE_KEY_NOTIFICATIONS = "notifications"
@@ -33,6 +34,15 @@ object AppPreferences {
     var userId: String
         get() = preferences.getString(PREFERENCE_KEY_USER_ID, "").orEmpty()
         set(value) = preferences.edit { putString(PREFERENCE_KEY_USER_ID, value) }
+
+    /**
+     * The access token entered on the sign-in screen. The sample saves it to sign in again after the app restarts,
+     * because it has no server. In production, your app must get the token of the signed-in user from your own
+     * server, which issues it with the Platform API, and get a new one when it expires.
+     */
+    var accessToken: String?
+        get() = preferences.getString(PREFERENCE_KEY_ACCESS_TOKEN, null)
+        set(value) = preferences.edit { putString(PREFERENCE_KEY_ACCESS_TOKEN, value) }
 
     var nickname: String
         get() = preferences.getString(PREFERENCE_KEY_NICKNAME, "").orEmpty()

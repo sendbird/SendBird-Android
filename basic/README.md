@@ -91,9 +91,9 @@ If you're using the default sample App ID, you can skip this section.
    sendbird chat user create --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --user-id sample-bob --nickname sample-bob --issue-access-token true --secret-output ~/sample-bob.json --yes
    ```
 
-   Enter the user ID and the access token of one user on the sign-in screen. To chat between the two, sign in as the other user on a second device or emulator. The sample keeps the token in memory only, so enter it again after the app restarts.
+   Enter the user ID and the access token of one user on the sign-in screen. To chat between the two, sign in as the other user on a second device or emulator. The sample saves the token on the device and signs in automatically after the app restarts. Signing out deletes it.
 
-   **In production, your app must get the token of the signed-in user from your own server**, which issues it with the Platform API. Never put a Platform API token in your app.
+   **In production, your app must get the token of the signed-in user from your own server**, which issues it with the Platform API, and get a new one when it expires. Never put a Platform API token in your app.
 4. **Keep retrieving the user list from the SDK off.** This is also the default (**Settings > Application > Security > Access control list > Allow retrieving user list**). When you create a channel or invite users, the sample shows only the test users in `SENDBIRD_SAMPLE_USER_IDS` in [`gradle.properties`](gradle.properties), not all users of the application. The default is `sample-alice,sample-bob`. To use other test users, list their user IDs, separated by commas, and build the app again. The users must exist in your application. Never put an access token in this file.
 
    In production, get the users that a user can chat with from your own server.

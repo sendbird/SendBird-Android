@@ -43,6 +43,7 @@ class SplashViewModel : ViewModel() {
                 // server rejected the user, in which case the SDK does not use the cached user.
                 Log.e(TAG, "Login failed.", result.e)
                 AppPreferences.connected = false
+                AppPreferences.accessToken = null
             }
             _isReady.value = true
         }

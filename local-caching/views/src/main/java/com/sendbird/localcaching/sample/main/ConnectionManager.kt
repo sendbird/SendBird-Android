@@ -54,13 +54,6 @@ object ConnectionManager {
     // thread, where the SDK calls back by default.
     private val actionsWaitingForLogin = mutableListOf<(loggedIn: Boolean) -> Unit>()
 
-    /**
-     * The access token the user entered. It is kept in memory only, so after the app restarts, the
-     * server can refuse the saved user, who then has to log in again. In production, your app must
-     * get the token of the signed-in user from your own server, which issues it with the Platform API.
-     */
-    private var accessToken: String? = null
-
     val isLoggedIn: Boolean get() = AppPreferences.connected
 
     fun init(appContext: Context) {
@@ -82,16 +75,16 @@ object ConnectionManager {
                 else -> LoginResult.Connected
             }
             if (result !is LoginResult.Failed) {
-                this.accessToken = accessToken
+                AppPreferences.accessToken = accessToken
                 if (nickname != null) runWhenConnected { updateNickname(nickname) }
             }
             onResult(result)
         }
     }
 
-    /** Logs in the saved user again, with the access token when this process still has it. */
+    /** Logs in the saved user again. */
     fun loginSavedUser(onResult: (LoginResult) -> Unit) =
-        login(AppPreferences.userId, accessToken, nickname = null, onResult)
+        login(AppPreferences.userId, AppPreferences.accessToken, nickname = null, onResult)
 
     /**
      * Unregisters this device's push token, then disconnects and forgets the user.
@@ -107,7 +100,7 @@ object ConnectionManager {
             SendbirdChat.removeConnectionHandler(NICKNAME_HANDLER_ID)
             SendbirdChat.disconnect {
                 AppPreferences.connected = false
-                accessToken = null
+                AppPreferences.accessToken = null
                 UploadCopies.deleteAll(appContext)
                 onLoggedOut()
             }
@@ -159,6 +152,7 @@ object ConnectionManager {
                 Log.e(TAG, "Login failed.", result.e)
                 if (isLoggedIn && result.e?.code in REFUSED_USER_ERRORS) {
                     AppPreferences.connected = false
+                    AppPreferences.accessToken = null
                     openLogin()
                 }
             }
@@ -176,7 +170,7 @@ object ConnectionManager {
         SendbirdChat.autoBackgroundDetection = !keep
     }
 
-    /** The server refused the saved user, for example because the access token is missing. */
+    /** The server refused the saved user, for example because the access token expired or was revoked. */
     private fun openLogin() {
         appContext.startActivity(
             Intent(appContext, LoginActivity::class.java)

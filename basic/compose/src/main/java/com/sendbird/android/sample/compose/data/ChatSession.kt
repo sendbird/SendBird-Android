@@ -114,7 +114,7 @@ class ChatSession(
             return
         }
         try {
-            connect(settings.userId)
+            connect(settings.userId, settings.accessToken)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -129,9 +129,8 @@ class ChatSession(
     }
 
     /**
-     * [accessToken] is only passed to the SDK and never saved, so the user enters it again when the
-     * server refuses the saved user after the app restarts. In production, your app must get the
-     * token of the signed-in user from your own server, which issues it with the Platform API.
+     * Connects the user and saves them with their [accessToken], so that [restore] can connect them
+     * again after the app restarts.
      */
     suspend fun connect(userId: String, accessToken: String? = null, nickname: String? = null) {
         initialized.await()
@@ -141,7 +140,7 @@ class ChatSession(
             SendbirdChat.awaitUpdateCurrentUserInfo(UserUpdateParams().apply { this.nickname = nickname })
             savedNickname = nickname
         }
-        preferences.saveUser(userId, savedNickname)
+        preferences.saveUser(userId, accessToken, savedNickname)
         // Logout unregisters the push handler, so every connect must register it again.
         pushRegistrar.registerIfEnabled()
         _state.value = SessionState.Connected
