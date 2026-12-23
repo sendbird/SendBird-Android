@@ -1,24 +1,27 @@
 package com.sendbird.android.sample.groupchannel
 
 import com.sendbird.android.handler.UsersHandler
-import com.sendbird.android.user.User
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+data class SelectableUser(val userId: String, val nickname: String, val profileUrl: String)
+
 /**
- * The rows of a paged user list whose users can be checked. View models own one and pass the
- * `next()` and `hasNext` of their user list query as [nextPage] and [hasNextPage].
+ * The rows of a user list whose users can be checked. View models own one. For a paged list, they
+ * pass the `next()` and `hasNext` of their user list query as [nextPage] and [hasNextPage]. For a
+ * list that needs no query, they pass its users as [initialUsers].
  */
 class SelectableUsers(
-    private val nextPage: (UsersHandler) -> Unit,
-    private val hasNextPage: () -> Boolean,
+    private val nextPage: (UsersHandler) -> Unit = {},
+    private val hasNextPage: () -> Boolean = { false },
     private var showCheckBox: Boolean,
+    initialUsers: List<SelectableUser> = emptyList(),
 ) {
 
     // Touched only on the main thread, where the SDK calls back by default.
-    private var users: List<User> = emptyList()
+    private var users: List<SelectableUser> = initialUsers
     private var isLoading = false
 
     private val _selectedIds = MutableStateFlow<Set<String>>(emptySet())
@@ -27,6 +30,10 @@ class SelectableUsers(
     private val _items = MutableStateFlow<List<SelectableUserItem>>(emptyList())
     val items: StateFlow<List<SelectableUserItem>> = _items.asStateFlow()
 
+    init {
+        publish()
+    }
+
     /** Loads the next page. The first call loads the first page. */
     fun loadNext() {
         if (isLoading || !hasNextPage()) return
@@ -34,7 +41,7 @@ class SelectableUsers(
         nextPage { list, e ->
             isLoading = false
             if (e != null || list == null) return@nextPage
-            users = users + list
+            users = users + list.map { SelectableUser(it.userId, it.nickname, it.profileUrl) }
             publish()
         }
     }

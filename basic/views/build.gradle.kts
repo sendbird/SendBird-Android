@@ -18,6 +18,9 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0.0"
+
+        val sampleUserIds = providers.gradleProperty("SENDBIRD_SAMPLE_USER_IDS").getOrElse("")
+        buildConfigField("String", "SENDBIRD_SAMPLE_USER_IDS", "\"$sampleUserIds\"")
     }
 
     buildTypes {
@@ -33,6 +36,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         viewBinding = true
     }
 }

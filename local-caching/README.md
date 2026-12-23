@@ -24,7 +24,7 @@ The screens never add or remove messages by themselves after sending, editing or
 - A chat opens at the first unread message, from the channel's `myLastRead`, and loads newer messages with `loadNext()` while `hasNext` is true. Before sending, the app moves to the latest messages, because a collection that does not have them drops the sent message.
 - Messages written offline stay pending, and the SDK resends them once connected while the app is still running. When the app starts again, the SDK turns the messages that are still pending into failed messages. Failed messages stay in the cache across app restarts and can be resent or removed with `removeFailedMessages()`.
 - After a huge gap, the app replaces the collection with a new one at the newest message on the screen. When the channel is deleted or the user leaves it, the chat closes.
-- A user who has signed in on the device before can start the app offline from the cached user. Screens that only query the server, such as the user list, need a connection.
+- A user who has signed in on the device before can start the app offline from the cached user. Screens that only query the server, such as the blocked users, need a connection.
 - Logging out deletes the cache of the user.
 
 The difference between the apps is how they call the SDK:
@@ -86,9 +86,9 @@ If you're using the default sample App ID, you can skip this section.
 2. Replace the app ID:
    - `compose`: `APP_ID` in [`ChatSession.kt`](compose/src/main/java/com/sendbird/localcaching/sample/compose/data/ChatSession.kt)
    - `views`: `APP_ID` in [`BaseApplication.kt`](views/src/main/java/com/sendbird/localcaching/sample/main/BaseApplication.kt)
-3. **Keep sign-in without a token off.** This is the default (**Settings > Application > Security > Access token permission > Deny login**). The sample signs in with a user ID and an access token. Create test users with an access token in a test application:
+3. **Keep sign-in without a token off.** This is the default (**Settings > Application > Security > Access token permission > Deny login**). The sample signs in with a user ID and an access token. Create two test users, `sample-alice` and `sample-bob`, with an access token in a test application:
 
-   - **With the dashboard**: open your test application in the [Sendbird Dashboard](https://dashboard.sendbird.com), go to **Users**, create a user, and issue an access token for the user.
+   - **With the dashboard**: open your test application in the [Sendbird Dashboard](https://dashboard.sendbird.com), go to **Users**, create the two users, and issue an access token for each user.
    - **With the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart)** 0.7.0 or later: sign in, and then find the ID of your organization and of your test application. The email address of your Sendbird account must be verified. The CLI requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x).
 
    ```bash
@@ -99,29 +99,19 @@ If you're using the default sample App ID, you can skip this section.
    sendbird app list
    ```
 
-   Replace `YOUR_ORG_ID` and `YOUR_APP_ID` in the next command. Make sure that `YOUR_APP_ID` is the ID of a test application, not a production application. The command saves the response, which contains the `access_token` of the new user, to a file. Delete the file when you no longer need it:
+   Replace `YOUR_ORG_ID` and `YOUR_APP_ID` in the next commands. Make sure that `YOUR_APP_ID` is the ID of a test application, not a production application. Each command saves the response, which contains the `access_token` of the new user, to a file. Delete the files when you no longer need them:
 
    ```bash
-   sendbird chat user create --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --user-id USER_ID --nickname NICKNAME --issue-access-token true --secret-output ~/sendbird-test-user.json --yes
+   sendbird chat user create --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --user-id sample-alice --nickname sample-alice --issue-access-token true --secret-output ~/sample-alice.json --yes
+   sendbird chat user create --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --user-id sample-bob --nickname sample-bob --issue-access-token true --secret-output ~/sample-bob.json --yes
    ```
 
-   Enter the user ID and the access token on the sign-in screen. The sample keeps the token in memory only, so enter it again after the app restarts.
+   Enter the user ID and the access token of one user on the sign-in screen. To chat between the two, sign in as the other user on a second device or emulator. The sample keeps the token in memory only, so enter it again after the app restarts.
 
    **In production, your app must get the token of the signed-in user from your own server**, which issues it with the Platform API. Never put a Platform API token in your app.
-4. **Retrieving the user list from the SDK is off by default. Turn it on only to run this sample.** The sample shows the user list when you create a channel or invite users. Use a test application only. Never turn this on in a production application unless your app needs it.
+4. **Keep retrieving the user list from the SDK off.** This is also the default (**Settings > Application > Security > Access control list > Allow retrieving user list**). When you create a channel or invite users, the sample shows only the test users in `SENDBIRD_SAMPLE_USER_IDS` in [`gradle.properties`](gradle.properties), not all users of the application. The default is `sample-alice,sample-bob`. To use other test users, list their user IDs, separated by commas, and build the app again. The users must exist in your application. Never put an access token in this file.
 
-   - **With the dashboard**: go to **Settings > Application > Security** of your test application, turn on **Access control list** > **Allow retrieving user list**, and save.
-   - **With the Sendbird CLI**:
-
-   ```bash
-   sendbird app sdk-acl set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --allow-user-list-from-sdk true --yes
-   ```
-
-   When you finish testing, turn it off again on the same dashboard page or with the CLI:
-
-   ```bash
-   sendbird app sdk-acl set --org-id YOUR_ORG_ID --app-id YOUR_APP_ID --allow-user-list-from-sdk false --yes
-   ```
+   In production, get the users that a user can chat with from your own server.
 
 Before you launch your app, follow the [security tip](#-security-tip).
 
@@ -229,8 +219,6 @@ Both apps implement the features below. `views` also lets you take the profile i
 - **Push notifications** with Firebase Cloud Messaging. Tapping a notification opens the channel.
 
 ## 🔒 Security tip
-
-Allowing the SDK to retrieve the user list, which this sample needs, is for testing only. Don't use it in production.
 
 Before launching, review **Settings > Application > Security** in the dashboard:
 

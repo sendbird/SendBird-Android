@@ -4,10 +4,8 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
-import com.sendbird.android.SendbirdChat
 import com.sendbird.android.channel.GroupChannel
 import com.sendbird.android.exception.SendbirdException
-import com.sendbird.android.params.ApplicationUserListQueryParams
 import com.sendbird.localcaching.sample.R
 import com.sendbird.localcaching.sample.utils.getString
 import kotlinx.coroutines.channels.Channel
@@ -29,8 +27,7 @@ class InviteMemberViewModel(
 
     private val channelUrl: String = checkNotNull(savedStateHandle[KEY_CHANNEL_URL])
 
-    private val query = SendbirdChat.createApplicationUserListQuery(ApplicationUserListQueryParams().apply { limit = USER_LIST_LIMIT })
-    private val users = SelectableUsers(query::next, query::hasNext, showCheckBox = true)
+    private val users = SelectableUsers(showCheckBox = true, initialUsers = SampleUsers.others())
 
     val items: StateFlow<List<SelectableUserItem>> = users.items
     val selectedIds: StateFlow<Set<String>> = users.selectedIds
@@ -42,14 +39,6 @@ class InviteMemberViewModel(
 
     private val _events = Channel<InviteMemberEvent>(Channel.BUFFERED)
     val events: Flow<InviteMemberEvent> = _events.receiveAsFlow()
-
-    init {
-        users.loadNext()
-    }
-
-    fun loadNext() {
-        users.loadNext()
-    }
 
     fun setSelected(userId: String, selected: Boolean) {
         users.setSelected(userId, selected)
@@ -89,6 +78,5 @@ class InviteMemberViewModel(
         const val KEY_CHANNEL_URL = "EXTRA_CHANNEL_URL"
 
         private const val TAG = "InviteMemberViewModel"
-        private const val USER_LIST_LIMIT = 15
     }
 }

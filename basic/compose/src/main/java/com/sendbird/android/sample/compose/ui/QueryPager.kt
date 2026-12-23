@@ -19,10 +19,16 @@ data class PagedState<T>(
 )
 
 /**
- * One Sendbird list query, such as `ApplicationUserListQuery`.
+ * One Sendbird list query, such as `BlockedUserListQuery`.
  * Queries are stateful: each `awaitNext()` returns the next page until `hasNext` turns false.
  */
 class PageSource<T>(val hasNext: () -> Boolean, val next: suspend () -> List<T>)
+
+/** A list that is loaded at once instead of page by page. It loads again only after a failure. */
+fun <T> singlePageSource(load: suspend () -> List<T>): PageSource<T> {
+    var isLoaded = false
+    return PageSource(hasNext = { !isLoaded }) { load().also { isLoaded = true } }
+}
 
 class QueryPager<T>(
     private val scope: CoroutineScope,
