@@ -29,14 +29,14 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     val savedUserId: String get() = AppPreferences.userId
     val savedNickname: String get() = AppPreferences.nickname
 
-    fun connect(userIdInput: String, nickname: String) {
+    fun connect(userIdInput: String, accessTokenInput: String, nickname: String) {
         val userId = userIdInput.replace(WHITESPACE, "")
         AppPreferences.userId = userId
         AppPreferences.nickname = nickname
         if (userId.isEmpty() || nickname.isEmpty()) return
 
         _isConnecting.value = true
-        ConnectionManager.login(userId, nickname) { e ->
+        ConnectionManager.login(userId, accessTokenInput.trim().ifEmpty { null }, nickname) { e ->
             _isConnecting.value = false
             if (e != null) {
                 val toast = getString(R.string.error_code_and_message, e.code, e.message)

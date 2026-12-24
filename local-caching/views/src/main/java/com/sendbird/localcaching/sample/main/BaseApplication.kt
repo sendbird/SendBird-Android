@@ -30,6 +30,7 @@ class BaseApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         AppPreferences.init(applicationContext)
+        ConnectionManager.init(applicationContext)
         MessagePushHandler.createNotificationChannel(applicationContext)
 
         SendbirdChat.init(InitParams(APP_ID, applicationContext, useCaching = true), object : InitResultHandler {

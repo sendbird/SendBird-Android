@@ -3,9 +3,7 @@ package com.sendbird.android.sample.groupchannel
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
-import com.sendbird.android.SendbirdChat
 import com.sendbird.android.channel.GroupChannel
-import com.sendbird.android.params.ApplicationUserListQueryParams
 import com.sendbird.android.params.GroupChannelCreateParams
 import com.sendbird.android.sample.R
 import com.sendbird.android.sample.utils.AppPreferences
@@ -25,8 +23,7 @@ sealed interface CreateGroupChannelEvent {
 /** Shared by [CreateGroupChannelActivity] and its [SelectUserFragment]. */
 class CreateGroupChannelViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val query = SendbirdChat.createApplicationUserListQuery(ApplicationUserListQueryParams().apply { limit = USER_LIST_LIMIT })
-    private val users = SelectableUsers(query::next, query::hasNext, showCheckBox = true)
+    private val users = SelectableUsers(showCheckBox = true, initialUsers = SampleUsers.others())
 
     val items: StateFlow<List<SelectableUserItem>> = users.items
     val selectedIds: StateFlow<Set<String>> = users.selectedIds
@@ -38,14 +35,6 @@ class CreateGroupChannelViewModel(application: Application) : AndroidViewModel(a
 
     private val _events = Channel<CreateGroupChannelEvent>(Channel.BUFFERED)
     val events: Flow<CreateGroupChannelEvent> = _events.receiveAsFlow()
-
-    init {
-        users.loadNext()
-    }
-
-    fun loadNext() {
-        users.loadNext()
-    }
 
     fun setSelected(userId: String, selected: Boolean) {
         users.setSelected(userId, selected)
@@ -81,6 +70,5 @@ class CreateGroupChannelViewModel(application: Application) : AndroidViewModel(a
 
     private companion object {
         const val TAG = "CreateGroupChannelVM"
-        const val USER_LIST_LIMIT = 15
     }
 }

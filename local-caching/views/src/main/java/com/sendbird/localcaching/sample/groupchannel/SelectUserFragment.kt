@@ -10,16 +10,9 @@ import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.sendbird.localcaching.sample.databinding.FragmentSelectUserBinding
 import com.sendbird.localcaching.sample.utils.collectWhileStarted
-import com.sendbird.localcaching.sample.utils.doOnScrolledToEnd
 
 /**
- * A fragment displaying a list of selectable users.
- *
- * #################### SECURITY TIPS ####################
- * Before launching, review "Allow retrieving user list" in Sendbird Dashboard > Settings > Application >
- * Security > Access control list. It is on by default so that samples run without setup.
- * Most apps should turn it off, because while it is on, any user can list your users.
- * #################### SECURITY TIPS ####################
+ * A fragment displaying the test users of the sample ([SampleUsers]) as a selectable list.
  */
 class SelectUserFragment : Fragment() {
 
@@ -36,7 +29,6 @@ class SelectUserFragment : Fragment() {
         binding.recyclerSelectUser.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerSelectUser.adapter = adapter
         binding.recyclerSelectUser.addItemDecoration(DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL))
-        binding.recyclerSelectUser.doOnScrolledToEnd(viewModel::loadNext)
 
         viewLifecycleOwner.collectWhileStarted(viewModel.items, adapter::submitList)
     }

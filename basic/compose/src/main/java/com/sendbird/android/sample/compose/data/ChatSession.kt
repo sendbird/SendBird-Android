@@ -114,7 +114,7 @@ class ChatSession(
             return
         }
         try {
-            connect(settings.userId)
+            connect(settings.userId, settings.accessToken)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -128,15 +128,19 @@ class ChatSession(
         }
     }
 
-    suspend fun connect(userId: String, nickname: String? = null) {
+    /**
+     * Connects the user and saves them with their [accessToken], so that [restore] can connect them
+     * again after the app restarts.
+     */
+    suspend fun connect(userId: String, accessToken: String? = null, nickname: String? = null) {
         initialized.await()
-        val authUser = SendbirdChat.awaitConnect(userId)
+        val authUser = SendbirdChat.awaitConnect(userId, accessToken)
         var savedNickname = authUser.user.nickname
         if (!nickname.isNullOrBlank() && nickname != savedNickname) {
             SendbirdChat.awaitUpdateCurrentUserInfo(UserUpdateParams().apply { this.nickname = nickname })
             savedNickname = nickname
         }
-        preferences.saveUser(userId, savedNickname)
+        preferences.saveUser(userId, accessToken, savedNickname)
         // Logout unregisters the push handler, so every connect must register it again.
         pushRegistrar.registerIfEnabled()
         _state.value = SessionState.Connected
@@ -184,6 +188,7 @@ class ChatSession(
         private val REJECTED_USER_ERRORS = setOf(
             SendbirdError.ERR_USER_DEACTIVATED,
             SendbirdError.ERR_USER_NOT_EXIST,
+            SendbirdError.ERR_TOKEN_EXPIRED,
             SendbirdError.ERR_INVALID_TOKEN,
             SendbirdError.ERR_SESSION_TOKEN_REVOKED,
         )

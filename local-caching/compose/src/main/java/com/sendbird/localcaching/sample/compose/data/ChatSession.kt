@@ -135,7 +135,7 @@ class ChatSession(
             return
         }
         try {
-            connect(settings.userId)
+            connect(settings.userId, settings.accessToken)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -153,10 +153,13 @@ class ChatSession(
      * With local caching enabled, `awaitConnect` also succeeds without a socket when a cached user
      * exists (offline start). The app shows cached channels then, and the SDK keeps connecting by
      * itself. The nickname update needs the server, so it waits for that connection.
+     *
+     * Connects the user and saves them with their [accessToken], so that [restore] can connect them
+     * again after the app restarts.
      */
-    suspend fun connect(userId: String, nickname: String? = null) {
+    suspend fun connect(userId: String, accessToken: String? = null, nickname: String? = null) {
         initialized.await()
-        val authUser = SendbirdChat.awaitConnect(userId)
+        val authUser = SendbirdChat.awaitConnect(userId, accessToken)
         var savedNickname = authUser.user.nickname
         if (!nickname.isNullOrBlank() && nickname != savedNickname) {
             if (authUser.socketConnected) {
@@ -166,7 +169,7 @@ class ChatSession(
                 updateNicknameWhenConnected(nickname)
             }
         }
-        preferences.saveUser(userId, savedNickname)
+        preferences.saveUser(userId, accessToken, savedNickname)
         // Logout unregisters the push handler, so every connect must register it again.
         pushRegistrar.register()
         _state.value = SessionState.Connected
@@ -230,6 +233,7 @@ class ChatSession(
         private val REJECTED_USER_ERRORS = setOf(
             SendbirdError.ERR_USER_DEACTIVATED,
             SendbirdError.ERR_USER_NOT_EXIST,
+            SendbirdError.ERR_TOKEN_EXPIRED,
             SendbirdError.ERR_INVALID_TOKEN,
             SendbirdError.ERR_SESSION_TOKEN_REVOKED,
         )

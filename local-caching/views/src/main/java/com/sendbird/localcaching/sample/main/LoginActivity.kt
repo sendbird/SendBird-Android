@@ -30,6 +30,7 @@ class LoginActivity : AppCompatActivity() {
         binding.buttonLoginConnect.setOnClickListener {
             viewModel.connect(
                 binding.edittextLoginUserId.text.toString(),
+                binding.edittextLoginAccessToken.text.toString(),
                 binding.edittextLoginUserNickname.text.toString(),
             )
         }
