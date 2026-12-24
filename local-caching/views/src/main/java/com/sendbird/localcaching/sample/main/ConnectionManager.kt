@@ -41,6 +41,7 @@ object ConnectionManager {
     private val REFUSED_USER_ERRORS = setOf(
         SendbirdError.ERR_USER_DEACTIVATED,
         SendbirdError.ERR_USER_NOT_EXIST,
+        SendbirdError.ERR_TOKEN_EXPIRED,
         SendbirdError.ERR_INVALID_TOKEN,
         SendbirdError.ERR_SESSION_TOKEN_REVOKED,
     )
@@ -53,6 +54,8 @@ object ConnectionManager {
     // The callers of runWhenLoggedIn() waiting for the login it started. Touched only on the main
     // thread, where the SDK calls back by default.
     private val actionsWaitingForLogin = mutableListOf<(loggedIn: Boolean) -> Unit>()
+
+    fun isUserRefused(failure: LoginResult.Failed): Boolean = failure.e?.code in REFUSED_USER_ERRORS
 
     val isLoggedIn: Boolean get() = AppPreferences.connected
 
@@ -150,7 +153,7 @@ object ConnectionManager {
         loginSavedUser { result ->
             if (result is LoginResult.Failed) {
                 Log.e(TAG, "Login failed.", result.e)
-                if (isLoggedIn && result.e?.code in REFUSED_USER_ERRORS) {
+                if (isLoggedIn && isUserRefused(result)) {
                     AppPreferences.connected = false
                     AppPreferences.accessToken = null
                     openLogin()

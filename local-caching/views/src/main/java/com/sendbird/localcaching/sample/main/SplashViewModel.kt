@@ -14,6 +14,9 @@ import kotlinx.coroutines.launch
 
 class SplashViewModel : ViewModel() {
 
+    private val _retryRequired = MutableStateFlow(false)
+    val retryRequired = _retryRequired.asStateFlow()
+
     private val _isReady = MutableStateFlow(false)
 
     /** True once the saved user has logged in, whether it succeeded or not, or there is no saved user. */
@@ -30,6 +33,12 @@ class SplashViewModel : ViewModel() {
         }
     }
 
+    fun retry() {
+        if (!_retryRequired.value) return
+        _retryRequired.value = false
+        login()
+    }
+
     private fun login() {
         val userId = AppPreferences.userId
         if (!ConnectionManager.isLoggedIn || userId.isEmpty()) {
@@ -42,6 +51,10 @@ class SplashViewModel : ViewModel() {
                 // Nothing is cached for this user and the server could not be reached, or the
                 // server rejected the user, in which case the SDK does not use the cached user.
                 Log.e(TAG, "Login failed.", result.e)
+                if (!ConnectionManager.isUserRefused(result)) {
+                    _retryRequired.value = true
+                    return@loginSavedUser
+                }
                 AppPreferences.connected = false
                 AppPreferences.accessToken = null
             }
