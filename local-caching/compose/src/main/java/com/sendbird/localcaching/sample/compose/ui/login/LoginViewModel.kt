@@ -39,6 +39,9 @@ class LoginViewModel(
     @OptIn(SavedStateHandleSaveableApi::class)
     val nickname: TextFieldState = savedStateHandle.saveable("nickname", saver = TextFieldState.Saver) { TextFieldState() }
 
+    /** Not in [SavedStateHandle], because the token is saved only after the login succeeds. */
+    val accessToken = TextFieldState()
+
     init {
         viewModelScope.launch {
             val settings = preferences.current()
@@ -46,7 +49,7 @@ class LoginViewModel(
             if (nickname.text.isEmpty()) nickname.setTextAndPlaceCursorAtEnd(settings.nickname)
         }
         viewModelScope.launch {
-            snapshotFlow { userId.text.toString() to nickname.text.toString() }
+            snapshotFlow { Triple(userId.text.toString(), accessToken.text.toString(), nickname.text.toString()) }
                 .drop(1)
                 .collect { _state.update { it.copy(error = null) } }
         }
@@ -55,11 +58,12 @@ class LoginViewModel(
     fun connect() {
         val id = userId.text.toString().trim()
         if (_state.value.isConnecting || id.isEmpty()) return
+        val token = accessToken.text.toString().trim().ifEmpty { null }
         val name = nickname.text.toString().trim()
         _state.update { it.copy(isConnecting = true, error = null) }
         viewModelScope.launch {
             // On success the form stays disabled. The session state takes the app to the main screen.
-            runCatchingCancellable { session.connect(id, name) }
+            runCatchingCancellable { session.connect(id, token, name) }
                 .onFailure { e -> _state.update { it.copy(isConnecting = false, error = e.toUserMessage()) } }
         }
     }

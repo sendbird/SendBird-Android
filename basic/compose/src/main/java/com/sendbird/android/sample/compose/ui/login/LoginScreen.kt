@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,6 +43,7 @@ fun LoginRoute(viewModel: LoginViewModel) {
     LoginScreen(
         state = state,
         userId = viewModel.userId,
+        accessToken = viewModel.accessToken,
         nickname = viewModel.nickname,
         onConnect = viewModel::connect,
     )
@@ -50,6 +53,7 @@ fun LoginRoute(viewModel: LoginViewModel) {
 fun LoginScreen(
     state: LoginUiState,
     userId: TextFieldState,
+    accessToken: TextFieldState,
     nickname: TextFieldState,
     onConnect: () -> Unit,
     modifier: Modifier = Modifier,
@@ -74,6 +78,14 @@ fun LoginScreen(
                 lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = !state.isConnecting,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(12.dp))
+            OutlinedSecureTextField(
+                state = accessToken,
+                label = { Text(stringResource(R.string.login_access_token)) },
+                enabled = !state.isConnecting,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(12.dp))
@@ -113,6 +125,7 @@ private fun LoginScreenPreview() {
         LoginScreen(
             state = LoginUiState(error = "The user ID is not valid."),
             userId = rememberTextFieldState("alice"),
+            accessToken = rememberTextFieldState(),
             nickname = rememberTextFieldState("Alice"),
             onConnect = {},
         )

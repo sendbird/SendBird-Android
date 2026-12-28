@@ -16,6 +16,12 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 
 data class UserSettings(
     val userId: String = "",
+    /**
+     * The access token entered on the sign-in screen. The sample saves it to sign in again after the app restarts,
+     * because it has no server. In production, your app must get the token of the signed-in user from your own
+     * server, which issues it with the Platform API, and get a new one when it expires.
+     */
+    val accessToken: String? = null,
     val nickname: String = "",
     val showPreviews: Boolean = true,
     val doNotDisturb: Boolean = false,
@@ -35,8 +41,9 @@ class AppPreferences(context: Context) {
 
     suspend fun current(): UserSettings = settings.first()
 
-    suspend fun saveUser(userId: String, nickname: String) = dataStore.edit {
+    suspend fun saveUser(userId: String, accessToken: String?, nickname: String) = dataStore.edit {
         it[USER_ID] = userId
+        if (accessToken != null) it[ACCESS_TOKEN] = accessToken else it.remove(ACCESS_TOKEN)
         it[NICKNAME] = nickname
     }
 
@@ -56,11 +63,13 @@ class AppPreferences(context: Context) {
 
     suspend fun clearUser() = dataStore.edit {
         it.remove(USER_ID)
+        it.remove(ACCESS_TOKEN)
         it.remove(NICKNAME)
     }
 
     private fun Preferences.toSettings() = UserSettings(
         userId = this[USER_ID].orEmpty(),
+        accessToken = this[ACCESS_TOKEN],
         nickname = this[NICKNAME].orEmpty(),
         showPreviews = this[SHOW_PREVIEWS] ?: true,
         doNotDisturb = this[DND_ENABLED] ?: false,
@@ -72,6 +81,7 @@ class AppPreferences(context: Context) {
 
     private companion object {
         val USER_ID = stringPreferencesKey("user_id")
+        val ACCESS_TOKEN = stringPreferencesKey("access_token")
         val NICKNAME = stringPreferencesKey("nickname")
         val SHOW_PREVIEWS = booleanPreferencesKey("show_previews")
         val DND_ENABLED = booleanPreferencesKey("dnd_enabled")

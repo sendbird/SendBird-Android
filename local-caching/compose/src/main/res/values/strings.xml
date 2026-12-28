@@ -21,6 +21,7 @@
 
     <!-- Login -->
     <string name="login_user_id">User ID</string>
+    <string name="login_access_token">Access token</string>
     <string name="login_nickname">Nickname</string>
     <string name="login_connect">Connect</string>
 
